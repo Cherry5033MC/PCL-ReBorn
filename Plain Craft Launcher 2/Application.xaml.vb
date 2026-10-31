@@ -140,8 +140,9 @@ RetryCacheCheck:
             Logger.Info($"第一阶段加载用时：{GetTimeMs() - ApplicationStartTick} ms")
             ApplicationStartTick = GetTimeMs()
             AniControlEnabled += 1
-            '启动器加载完成后自动检查更新（基于 GitHub Releases）
+            '启动器加载完成后自动检查更新（GitHub 与 Gitee 双源）
             RunInThread(Sub()
+                            UpdateDoneShow() '若刚完成过更新，先展示“更新完成”窗口
                             Thread.Sleep(10000) '延迟 10 秒，避免影响启动速度
                             UpdateCheckAuto()
                         End Sub)
