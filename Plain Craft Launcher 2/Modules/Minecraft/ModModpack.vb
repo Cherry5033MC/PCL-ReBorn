@@ -1,4 +1,4 @@
-Imports System.Collections.ObjectModel
+﻿Imports System.Collections.ObjectModel
 Imports System.Text.RegularExpressions
 
 Public Module ModModpack
@@ -12,7 +12,7 @@ Public Module ModModpack
             Hint("为遵守相关法律法规，PCL 暂时不再提供 MC 下载功能，非常抱歉 qwq……", HintType.Red)
             Return
         End If
-        Dim File As String = Dialogs.SelectFile("选择整合包压缩文件", False, filter:={({"rar", "zip", "mrpack"}, "整合包文件")}).FirstOrDefault() '选择整合包文件
+        Dim File As String = Dialogs.SelectFile(Lang("Modules.Minecraft.ModModpack.001"), False, filter:={({"rar", "zip", "mrpack"}, Lang("Modules.Minecraft.ModModpack.002"))}).FirstOrDefault() '选择整合包文件
         If String.IsNullOrEmpty(File) Then Return
         RunInThread(
         Sub()
@@ -35,7 +35,7 @@ Public Module ModModpack
         Try
             '字符校验
             Dim TargetFolder As String = $"{McFolderSelected}versions\{InstanceName}\"
-            If TargetFolder.Contains("!") OrElse TargetFolder.Contains(";") Then Hint("游戏路径中不能含有感叹号或分号：" & TargetFolder, HintType.Red) : Throw New OperationCanceledException
+            If TargetFolder.Contains("!") OrElse TargetFolder.Contains(";") Then Hint(Lang("Modules.Minecraft.ModModpack.005") & TargetFolder, HintType.Red) : Throw New OperationCanceledException
             '获取整合包种类与关键 Json
             Dim PackType As Integer = -1
             Try
@@ -77,11 +77,11 @@ Public Module ModModpack
                 Next
             Catch ex As Exception
                 If ex.GetDisplay(True).Contains("Error.WinIOError") Then
-                    Throw New Exception("打开整合包文件失败", ex)
+                    Throw New Exception(Lang("Modules.Minecraft.ModModpack.006"), ex)
                 ElseIf PathUtils.GetExtension(File) = "rar" Then
-                    Throw New Exception("PCL 无法处理 rar 格式的压缩包，请在解压后重新压缩为 zip 格式再试", ex)
+                    Throw New Exception(Lang("Modules.Minecraft.ModModpack.007"), ex)
                 Else
-                    Throw New Exception("打开整合包文件失败，文件可能损坏或为不支持的压缩包格式", ex)
+                    Throw New Exception(Lang("Modules.Minecraft.ModModpack.008"), ex)
                 End If
             End Try
             '执行对应的安装方法
@@ -153,7 +153,7 @@ Public Module ModModpack
     ''' </summary>
     Private Sub NotifyIncompatibleLoader(LoaderName As String)
         If MyMsgBox($"整合包中存在不兼容的加载器：{LoaderName}{vbCrLf}如果你知道如何手动安装它，可以先选择跳过，然后在整合包下载结束后手动安装。",
-            "不兼容的加载器", "取消", $"不安装 {LoaderName} 并继续") = 1 Then Throw New OperationCanceledException
+            Lang("Modules.Minecraft.ModModpack.019"), Lang("FormMain_xaml.045"), $"不安装 {LoaderName} 并继续") = 1 Then Throw New OperationCanceledException
     End Sub
 
 #Region "不同类型整合包的安装方法"
@@ -167,16 +167,16 @@ Public Module ModModpack
         Try
             Json = Archive.GetEntry(ArchiveBaseFolder & "manifest.json").Open().ReadString().DeserializeJson()
         Catch ex As Exception
-            Throw New Exception("CurseForge 整合包安装信息存在问题", ex)
+            Throw New Exception(Lang("Modules.Minecraft.ModModpack.022"), ex)
         End Try
-        If Json("minecraft") Is Nothing OrElse Json("minecraft")("version") Is Nothing Then Throw New Exception("CurseForge 整合包未提供 Minecraft 版本信息")
+        If Json("minecraft") Is Nothing OrElse Json("minecraft")("version") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.023"))
 
         '获取版本名
         If InstanceName Is Nothing Then
             InstanceName = If(Json("name"), "")
             Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
             If Validate.Validate(InstanceName) <> "" Then InstanceName = ""
-            If InstanceName = "" Then InstanceName = MyMsgBoxInput("输入版本名称", "", "", New Collection(Of Validate) From {Validate})
+            If InstanceName = "" Then InstanceName = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", "", New Collection(Of Validate) From {Validate})
             If String.IsNullOrEmpty(InstanceName) Then Throw New OperationCanceledException
         End If
         Dim VersionFolder As String = PathUtils.AddSlashSuffix(Path.Combine(McFolderSelected, "versions", InstanceName) & "\")
@@ -187,7 +187,7 @@ Public Module ModModpack
             Dim Id As String = If(Entry("id"), "").ToString.Lower
             If Id.StartsWithF("forge-") Then
                 'Forge 指定
-                If Id.Contains("recommended") Then Throw New Exception("该整合包版本过老，已不支持进行安装！")
+                If Id.Contains("recommended") Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.025"))
                 Logger.Info($"整合包 Forge 版本：{Id}")
                 TargetVersion.ModLoaderVersions(ModLoaders.Forge) = Id.Replace("forge-", "")
             ElseIf Id.StartsWithF("neoforge-") Then
@@ -208,8 +208,8 @@ Public Module ModModpack
         Dim OverrideHome As String = If(Json("overrides"), "")
         If OverrideHome <> "" Then
             Dim OverridesFolder As String = InstallTemp & ArchiveBaseFolder & If(OverrideHome = "." OrElse OverrideHome = "./", "", OverrideHome) '#5613
-            If Not PathUtils.IsParentOf(InstallTemp, OverridesFolder) Then Throw New Exception("整合包的 overrides 路径超出了解压目录，请向整合包作者反馈此问题！")
-            InstallLoaders.Add(New LoaderTask(Of String, Integer)("解压整合包文件",
+            If Not PathUtils.IsParentOf(InstallTemp, OverridesFolder) Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.029"))
+            InstallLoaders.Add(New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.030"),
             Sub(Task As LoaderTask(Of String, Integer))
                 ExtractModpackFiles(InstallTemp, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.6))
                 CopyOverrideDirectory(OverridesFolder, VersionFolder, Task)
@@ -221,7 +221,7 @@ Public Module ModModpack
         Dim ModOptionalList As New List(Of Integer)
         For Each ModEntry In If(Json("files"), {})
             If ModEntry("projectID") Is Nothing OrElse ModEntry("fileID") Is Nothing Then
-                Hint("某项 Mod 缺少必要信息，已跳过：" & ModEntry.ToString)
+                Hint(Lang("Modules.Minecraft.ModModpack.031") & ModEntry.ToString)
                 Continue For
             End If
             ModList.Add(ModEntry("fileID"))
@@ -230,7 +230,7 @@ Public Module ModModpack
         If ModList.Any Then
             Dim ModDownloadLoaders As New List(Of LoaderBase)
             '获取 Mod 下载信息
-            ModDownloadLoaders.Add(New LoaderTask(Of Integer, JArray)("获取 Mod 下载信息",
+            ModDownloadLoaders.Add(New LoaderTask(Of Integer, JArray)(Lang("Modules.Minecraft.ModModpack.032"),
             Sub(Task As LoaderTask(Of Integer, JArray))
                 Task.Output = DlModRequest("https://api.curseforge.com/v1/mods/files", HttpMethod.Post, "{""fileIds"": [" & ModList.Join(",") & "]}", "application/json")("data")
                 If ModList.Count = Task.Output.Count Then Return
@@ -259,12 +259,12 @@ Public Module ModModpack
                     End If
                 Next
                 If MyMsgBox($"未找到该整合包所需的以下内容，它们可能已被原作者删除：{vbCrLf}- {MissingDesc.Join(vbCrLf + "- ")}{vbCrLf}{vbCrLf}是否继续安装？缺失这些内容可能导致整合包出现异常！",
-                    "整合包内容缺失", "继续", "取消", IsWarn:=True) = 2 Then
+                    Lang("Modules.Minecraft.ModModpack.040"), Lang("Modules.ModEvent.047"), Lang("FormMain_xaml.045"), IsWarn:=True) = 2 Then
                     Task.Cancel()
                 End If
             End Sub) With {.ProgressWeight = ModList.Count / 10}) '每 10 Mod 需要 1s
             '构造 NetFile
-            ModDownloadLoaders.Add(New LoaderTask(Of JArray, List(Of NetFile))("构造 Mod 下载信息",
+            ModDownloadLoaders.Add(New LoaderTask(Of JArray, List(Of NetFile))(Lang("Modules.Minecraft.ModModpack.041"),
             Sub(Task As LoaderTask(Of JArray, List(Of NetFile)))
                 Dim FileList As New Dictionary(Of Integer, NetFile)
                 For Each ModJson In Task.Input
@@ -273,7 +273,7 @@ Public Module ModModpack
                     If FileList.ContainsKey(Id) Then Continue For
                     '可选 Mod 提示
                     If ModOptionalList.Contains(Id) Then
-                        If MyMsgBox("是否要下载整合包中的可选文件 " & ModJson("displayName").ToString & "？", "下载可选文件", "是", "否") = 2 Then
+                        If MyMsgBox(Lang("Modules.Minecraft.ModModpack.042") & ModJson("displayName").ToString & "？", Lang("Modules.Minecraft.ModModpack.043"), Lang("Modules.Minecraft.ModModpack.044"), Lang("Modules.Minecraft.ModModpack.045")) = 2 Then
                             Continue For
                         End If
                     End If
@@ -305,9 +305,9 @@ Public Module ModModpack
                 Task.Output = FileList.Values.ToList
             End Sub) With {.ProgressWeight = ModList.Count / 200, .Show = False}) '每 200 Mod 需要 1s
             '下载 Mod 文件
-            ModDownloadLoaders.Add(New LoaderDownload("下载 Mod", New List(Of NetFile)) With {.ProgressWeight = ModList.Count * 1.5}) '每个 Mod 需要 1.5s
+            ModDownloadLoaders.Add(New LoaderDownload(Lang("Modules.Minecraft.ModModpack.046"), New List(Of NetFile)) With {.ProgressWeight = ModList.Count * 1.5}) '每个 Mod 需要 1.5s
             '构造加载器
-            InstallLoaders.Add(New LoaderCombo(Of Integer)("下载 Mod（主加载器）", ModDownloadLoaders) With
+            InstallLoaders.Add(New LoaderCombo(Of Integer)(Lang("Modules.Minecraft.ModModpack.047"), ModDownloadLoaders) With
                 {.Show = False, .ProgressWeight = ModDownloadLoaders.Sum(Function(l) l.ProgressWeight)})
         End If
 
@@ -317,9 +317,9 @@ Public Module ModModpack
             .NewInstanceName = InstanceName, .InstanceFolder = VersionFolder, .Components = Target})
         '构造总加载器
         Dim Loaders As New List(Of LoaderBase)
-        Loaders.Add(New LoaderCombo(Of String)("整合包安装", InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderCombo(Of String)("游戏安装", MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderTask(Of String, String)("最终整理文件",
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.048"), InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.049"), MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderTask(Of String, String)(Lang("Modules.Minecraft.ModModpack.050"),
         Sub(Task As LoaderTask(Of String, String))
             '设置图标
             If Logo IsNot Nothing AndAlso FileUtils.Exists(Logo) Then
@@ -335,7 +335,7 @@ Public Module ModModpack
                 FileUtils.Delete(MapFile)
             Next
             '删除原始整合包文件
-            For Each FileToDelete As String In {VersionFolder & "原始整合包.zip", VersionFolder & "原始整合包.mrpack"}
+            For Each FileToDelete As String In {VersionFolder & Lang("Modules.Minecraft.ModModpack.052"), VersionFolder & Lang("Modules.Minecraft.ModModpack.053")}
                 If FileUtils.Exists(FileToDelete) Then
                     Logger.Info($"删除原始整合包文件：{FileToDelete}")
                     FileUtils.Delete(FileToDelete)
@@ -348,9 +348,9 @@ Public Module ModModpack
         End Sub) With {.ProgressWeight = 0.1, .Show = False})
 
         '重复任务检查
-        Dim LoaderName As String = "CurseForge 整合包安装：" & InstanceName & " "
+        Dim LoaderName As String = Lang("Modules.Minecraft.ModModpack.056") & InstanceName & " "
         If LoaderTaskbar.Any(Function(l) l.Name = LoaderName) Then
-            Hint("该整合包正在安装中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.057"), HintType.Red)
             Throw New OperationCanceledException
         End If
 
@@ -370,9 +370,9 @@ Public Module ModModpack
         Try
             Json = Archive.GetEntry(ArchiveBaseFolder & "modrinth.index.json").Open().ReadString().DeserializeJson()
         Catch ex As Exception
-            Throw New Exception("Modrinth 整合包安装信息存在问题", ex)
+            Throw New Exception(Lang("Modules.Minecraft.ModModpack.058"), ex)
         End Try
-        If Json("dependencies") Is Nothing OrElse Json("dependencies")("minecraft") Is Nothing Then Throw New Exception("Modrinth 整合包未提供 Minecraft 版本信息")
+        If Json("dependencies") Is Nothing OrElse Json("dependencies")("minecraft") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.059"))
         '获取 Mod API 版本信息
         'TODO: 改为使用类似 InstallPackMMC 中，一个版本名一个字典的方式来存储它，不要用 Unknown
         Dim TargetVersion As New McVersion("Unknown")
@@ -398,14 +398,14 @@ Public Module ModModpack
             InstanceName = If(Json("name"), "")
             Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
             If Validate.Validate(InstanceName) <> "" Then InstanceName = ""
-            If InstanceName = "" Then InstanceName = MyMsgBoxInput("输入版本名称", "", "", New Collection(Of Validate) From {Validate})
+            If InstanceName = "" Then InstanceName = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", "", New Collection(Of Validate) From {Validate})
             If String.IsNullOrEmpty(InstanceName) Then Throw New OperationCanceledException
         End If
         Dim VersionFolder As String = Path.Combine(McFolderSelected, "versions", InstanceName) & "\"
         '解压
         Dim InstallTemp As String = RequestTaskTempFolder()
         Dim InstallLoaders As New List(Of LoaderBase)
-        InstallLoaders.Add(New LoaderTask(Of String, Integer)("解压整合包文件",
+        InstallLoaders.Add(New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.030"),
         Sub(Task As LoaderTask(Of String, Integer))
             ExtractModpackFiles(InstallTemp, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.5))
             CopyOverrideDirectory(InstallTemp & ArchiveBaseFolder & "overrides", VersionFolder, Task)
@@ -418,8 +418,8 @@ Public Module ModModpack
             If File("env") IsNot Nothing Then
                 Select Case File("env")("client").ToString
                     Case "optional"
-                        If MyMsgBox("是否要下载可选文件 " & PathUtils.GetLastPart(File("path").ToString) & "？",
-                                    "下载可选文件", "是", "否") = 2 Then
+                        If MyMsgBox(Lang("Modules.Minecraft.ModModpack.063") & PathUtils.GetLastPart(File("path").ToString) & "？",
+                                    Lang("Modules.Minecraft.ModModpack.043"), Lang("Modules.Minecraft.ModModpack.044"), Lang("Modules.Minecraft.ModModpack.045")) = 2 Then
                             Continue For
                         End If
                     Case "unsupported"
@@ -434,14 +434,14 @@ Public Module ModModpack
             Urls = Urls.Distinct.ToList()
             Dim TargetPath As String = Path.Combine(VersionFolder, File("path").ToString().TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar))
             If Not PathUtils.IsParentOf(VersionFolder, TargetPath) Then
-                MyMsgBox($"整合包的文件路径超出了版本文件夹，请向整合包作者反馈此问题！{vbCrLf}目标：{Path.GetFullPath(TargetPath)}{vbCrLf}错误的文件：{TargetPath}", "文件路径校验失败", IsWarn:=True)
+                MyMsgBox($"整合包的文件路径超出了版本文件夹，请向整合包作者反馈此问题！{vbCrLf}目标：{Path.GetFullPath(TargetPath)}{vbCrLf}错误的文件：{TargetPath}", Lang("Modules.Minecraft.ModModpack.065"), IsWarn:=True)
                 Throw New OperationCanceledException
             End If
             FileList.Add(New NetFile(Urls, TargetPath,
                 New FileChecker With {.Hash = File("hashes")("sha1").ToString}, True)) 'Modrinth 整合包不应校验文件大小（他们官方自己说的）
         Next
         If FileList.Any Then
-            InstallLoaders.Add(New LoaderDownload("下载额外文件", FileList) With {.ProgressWeight = FileList.Count * 1.5}) '每个 Mod 需要 1.5s
+            InstallLoaders.Add(New LoaderDownload(Lang("Modules.Minecraft.ModModpack.066"), FileList) With {.ProgressWeight = FileList.Count * 1.5}) '每个 Mod 需要 1.5s
         End If
 
         '构造加载器
@@ -451,9 +451,9 @@ Public Module ModModpack
             .Components = Target})
         '构造总加载器
         Dim Loaders As New List(Of LoaderBase)
-        Loaders.Add(New LoaderCombo(Of String)("整合包安装", InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderCombo(Of String)("游戏安装", MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderTask(Of String, String)("最终整理文件",
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.048"), InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.049"), MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderTask(Of String, String)(Lang("Modules.Minecraft.ModModpack.050"),
         Sub(Task As LoaderTask(Of String, String))
             '设置图标
             If Logo IsNot Nothing AndAlso FileUtils.Exists(Logo) Then
@@ -463,7 +463,7 @@ Public Module ModModpack
                 Logger.Info($"已设置整合包 Logo：{Logo}")
             End If
             '删除原始整合包文件
-            For Each FileToDelete As String In {VersionFolder & "原始整合包.zip", VersionFolder & "原始整合包.mrpack"}
+            For Each FileToDelete As String In {VersionFolder & Lang("Modules.Minecraft.ModModpack.052"), VersionFolder & Lang("Modules.Minecraft.ModModpack.053")}
                 If FileUtils.Exists(FileToDelete) Then
                     Logger.Info($"删除原始整合包文件：{FileToDelete}")
                     FileUtils.Delete(FileToDelete)
@@ -478,7 +478,7 @@ Public Module ModModpack
         '重复任务检查
         Dim LoaderName As String = $"Modrinth 整合包安装：{InstanceName} "
         If LoaderTaskbar.Any(Function(l) l.Name = LoaderName) Then
-            Hint("该整合包正在安装中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.057"), HintType.Red)
             Throw New OperationCanceledException
         End If
 
@@ -497,38 +497,38 @@ Public Module ModModpack
         Try
             Json = Archive.GetEntry(ArchiveBaseFolder & "modpack.json").Open().ReadString(Encoding.UTF8).DeserializeJson()
         Catch ex As Exception
-            Throw New Exception("HMCL 整合包安装信息存在问题", ex)
+            Throw New Exception(Lang("Modules.Minecraft.ModModpack.068"), ex)
         End Try
         '获取版本名
         Dim InstanceName As String = If(Json("name"), "")
         Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
         If Validate.Validate(InstanceName) <> "" Then InstanceName = ""
-        If InstanceName = "" Then InstanceName = MyMsgBoxInput("输入版本名称", "", "", New Collection(Of Validate) From {Validate})
+        If InstanceName = "" Then InstanceName = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", "", New Collection(Of Validate) From {Validate})
         If String.IsNullOrEmpty(InstanceName) Then Throw New OperationCanceledException
         Dim VersionFolder As String = Path.Combine(McFolderSelected, "versions", InstanceName) & "\"
         '解压
         Dim InstallTemp As String = RequestTaskTempFolder()
         Dim InstallLoaders As New List(Of LoaderBase)
-        InstallLoaders.Add(New LoaderTask(Of String, Integer)("解压整合包文件",
+        InstallLoaders.Add(New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.030"),
         Sub(Task As LoaderTask(Of String, Integer))
             ExtractModpackFiles(InstallTemp, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.6))
             CopyOverrideDirectory(InstallTemp & ArchiveBaseFolder & "minecraft", VersionFolder, Task)
         End Sub) With {.ProgressWeight = FileUtils.GetInfo(FileAddress).Length / 1024 / 1024 / 6, .Block = False}) '每 6M 需要 1s
         '构造游戏本体安装加载器
-        If Json("gameVersion") Is Nothing Then Throw New Exception("该 HMCL 整合包未提供游戏版本信息，无法安装！")
+        If Json("gameVersion") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.069"))
         Dim Target As New McComponents(Json("gameVersion").ToString, New Dictionary(Of ModLoaders, String))
         Dim MergeLoaders = McInstallLoadersGet(New McInstallRequest With {
             .NewInstanceName = InstanceName, .InstanceFolder = VersionFolder,
             .Components = Target})
         '构造总加载器
         Dim Loaders As New List(Of LoaderBase) From {
-            New LoaderCombo(Of String)("整合包安装", InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)},
-            New LoaderCombo(Of String)("游戏安装", MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)}
+            New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.048"), InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)},
+            New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.049"), MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)}
         }
         '重复任务检查
-        Dim LoaderName As String = "HMCL 整合包安装：" & InstanceName & " "
+        Dim LoaderName As String = Lang("Modules.Minecraft.ModModpack.070") & InstanceName & " "
         If LoaderTaskbar.Any(Function(l) l.Name = LoaderName) Then
-            Hint("该整合包正在安装中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.057"), HintType.Red)
             Throw New OperationCanceledException
         End If
         '启动
@@ -547,20 +547,20 @@ Public Module ModModpack
             PackJson = Archive.GetEntry(ArchiveBaseFolder & "mmc-pack.json").Open().ReadString(Encoding.UTF8).DeserializeJson()
             PackInstance = Archive.GetEntry(ArchiveBaseFolder & "instance.cfg").Open().ReadString(Encoding.UTF8)
         Catch ex As Exception
-            Throw New Exception("MMC 整合包安装信息存在问题", ex)
+            Throw New Exception(Lang("Modules.Minecraft.ModModpack.071"), ex)
         End Try
         '获取版本名
         Dim InstanceName As String = If(PackInstance.RegexSeek("(?<=\nname\=)[^\n]+"), "")
         Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
         If Validate.Validate(InstanceName) <> "" Then InstanceName = ""
-        If InstanceName = "" Then InstanceName = MyMsgBoxInput("输入版本名称", "", "", New Collection(Of Validate) From {Validate})
+        If InstanceName = "" Then InstanceName = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", "", New Collection(Of Validate) From {Validate})
         If String.IsNullOrEmpty(InstanceName) Then Throw New OperationCanceledException
         Dim VersionFolder As String = Path.Combine(McFolderSelected, "versions", InstanceName) & "\"
         '解压
         Dim InstallTemp As String = RequestTaskTempFolder()
         Dim SetupFile As String = VersionFolder & "PCL\Setup.ini"
         Dim InstallLoaders As New List(Of LoaderBase)
-        InstallLoaders.Add(New LoaderTask(Of String, Integer)("解压整合包文件",
+        InstallLoaders.Add(New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.030"),
         Sub(Task As LoaderTask(Of String, Integer))
             ExtractModpackFiles(InstallTemp, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.55))
             'Prism 优先使用 minecraft/ 而非 .minecraft/（#9272）
@@ -625,7 +625,7 @@ Public Module ModModpack
             End Try
         End Sub) With {.ProgressWeight = FileUtils.GetInfo(FileAddress).Length / 1024 / 1024 / 6, .Block = False}) '每 6M 需要 1s
         '构造版本安装请求
-        If PackJson("components") Is Nothing Then Throw New Exception("该 MMC 整合包未提供游戏版本信息，无法安装！")
+        If PackJson("components") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.078"))
         Dim MinecraftVersion As String = Nothing
         Dim ModLoaderVersions As New Dictionary(Of ModLoaders, String)
         For Each Component As JObject In PackJson("components")
@@ -655,13 +655,13 @@ Public Module ModModpack
             .Components = Target})
         '构造总加载器
         Dim Loaders As New List(Of LoaderBase)
-        Loaders.Add(New LoaderCombo(Of String)("整合包安装", InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderCombo(Of String)("游戏安装", MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.048"), InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.049"), MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
 
         '重复任务检查
-        Dim LoaderName As String = "MMC 整合包安装：" & InstanceName & " "
+        Dim LoaderName As String = Lang("Modules.Minecraft.ModModpack.080") & InstanceName & " "
         If LoaderTaskbar.Any(Function(l) l.Name = LoaderName) Then
-            Hint("该整合包正在安装中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.057"), HintType.Red)
             Throw New OperationCanceledException
         End If
 
@@ -682,14 +682,14 @@ Public Module ModModpack
             Dim Entry = If(Archive.GetEntry(ArchiveBaseFolder & "mcbbs.packmeta"), Archive.GetEntry(ArchiveBaseFolder & "manifest.json"))
             Json = Entry.Open().ReadString(Encoding.UTF8).DeserializeJson()
         Catch ex As Exception
-            Throw New Exception("MCBBS 整合包安装信息存在问题", ex)
+            Throw New Exception(Lang("Modules.Minecraft.ModModpack.081"), ex)
         End Try
         '获取版本名
         If InstanceName Is Nothing Then
             InstanceName = If(Json("name"), "")
             Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
             If Validate.Validate(InstanceName) <> "" Then InstanceName = ""
-            If InstanceName = "" Then InstanceName = MyMsgBoxInput("输入版本名称", "", "", New Collection(Of Validate) From {Validate})
+            If InstanceName = "" Then InstanceName = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", "", New Collection(Of Validate) From {Validate})
             If String.IsNullOrEmpty(InstanceName) Then Throw New OperationCanceledException
         End If
         Dim VersionFolder As String = Path.Combine(McFolderSelected, "versions", InstanceName) & "\"
@@ -697,7 +697,7 @@ Public Module ModModpack
         Dim InstallTemp As String = RequestTaskTempFolder()
         Dim SetupFile As String = VersionFolder & "PCL\Setup.ini"
         Dim InstallLoaders As New List(Of LoaderBase)
-        InstallLoaders.Add(New LoaderTask(Of String, Integer)("解压整合包文件",
+        InstallLoaders.Add(New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.030"),
         Sub(Task As LoaderTask(Of String, Integer))
             ExtractModpackFiles(InstallTemp, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.6))
             CopyOverrideDirectory(InstallTemp & ArchiveBaseFolder & "overrides", VersionFolder, Task)
@@ -709,14 +709,14 @@ Public Module ModModpack
             End If
         End Sub) With {.ProgressWeight = FileUtils.GetInfo(FileAddress).Length / 1024 / 1024 / 6, .Block = False}) '每 6M 需要 1s
         '构造加载器
-        If Json("addons") Is Nothing Then Throw New Exception("该 MCBBS 整合包未提供游戏版本附加信息，无法安装！")
+        If Json("addons") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.082"))
         Dim Addons As New Dictionary(Of String, String)
         For Each Entry In Json("addons")
             Addons.Add(Entry("id"), Entry("version"))
         Next
-        If Not Addons.ContainsKey("game") Then Throw New Exception("该 MCBBS 整合包未提供游戏版本信息，无法安装！")
+        If Not Addons.ContainsKey("game") Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.083"))
         If Addons.ContainsKey("quilt") Then
-            Hint("PCL 不支持安装 Quilt 整合包！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.084"), HintType.Red)
             Throw New OperationCanceledException
         End If
         Dim ModLoaderVersions As New Dictionary(Of ModLoaders, String)
@@ -741,13 +741,13 @@ Public Module ModModpack
             .Components = Target})
         '构造总加载器
         Dim Loaders As New List(Of LoaderBase)
-        Loaders.Add(New LoaderCombo(Of String)("整合包安装", InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
-        Loaders.Add(New LoaderCombo(Of String)("游戏安装", MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.048"), InstallLoaders) With {.Show = False, .Block = False, .ProgressWeight = InstallLoaders.Sum(Function(l) l.ProgressWeight)})
+        Loaders.Add(New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.049"), MergeLoaders) With {.Show = False, .ProgressWeight = MergeLoaders.Sum(Function(l) l.ProgressWeight)})
 
         '重复任务检查
-        Dim LoaderName As String = "MCBBS 整合包安装：" & InstanceName & " "
+        Dim LoaderName As String = Lang("Modules.Minecraft.ModModpack.086") & InstanceName & " "
         If LoaderTaskbar.Any(Function(l) l.Name = LoaderName) Then
-            Hint("该整合包正在安装中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModModpack.057"), HintType.Red)
             Throw New OperationCanceledException
         End If
 
@@ -763,13 +763,13 @@ Public Module ModModpack
     '带启动器的压缩包
     Private Function InstallPackLauncherPack(FileAddress As String, Archive As ZipArchive, ArchiveBaseFolder As String) As LoaderCombo(Of String)
         '获取解压路径
-        MyMsgBox("接下来请选择一个空文件夹，它会被安装到这个文件夹里。", "安装", "继续", ForceWait:=True)
-        Dim TargetFolder As String = Dialogs.SelectFolder("选择安装目标（必须是一个空文件夹）", False).FirstOrDefault
+        MyMsgBox(Lang("Modules.Minecraft.ModModpack.087"), Lang("Modules.Minecraft.ModModpack.088"), Lang("Modules.ModEvent.047"), ForceWait:=True)
+        Dim TargetFolder As String = Dialogs.SelectFolder(Lang("Modules.Minecraft.ModModpack.089"), False).FirstOrDefault
         If TargetFolder Is Nothing Then Throw New OperationCanceledException
-        If Not DirectoryUtils.IsEmpty(TargetFolder) Then Hint("请选择一个空文件夹作为安装目标！", HintType.Red) : Throw New OperationCanceledException
+        If Not DirectoryUtils.IsEmpty(TargetFolder) Then Hint(Lang("Modules.Minecraft.ModModpack.090"), HintType.Red) : Throw New OperationCanceledException
         '解压
-        Dim Loader As New LoaderCombo(Of String)("解压压缩包", {
-            New LoaderTask(Of String, Integer)("解压压缩包",
+        Dim Loader As New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.091"), {
+            New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.091"),
             Sub(Task As LoaderTask(Of String, Integer))
                 ExtractModpackFiles(TargetFolder, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.9))
                 OpenExplorer(TargetFolder)
@@ -782,7 +782,7 @@ Public Module ModModpack
                     If Info.ProductName = "Plain Craft Launcher" Then
                         Launcher = ExeFile
                         Logger.Info($"发现整合包附带的 PCL 启动器：{ExeFile}")
-                    ElseIf (Info.ProductName.ContainsIgnoreCase("Launcher") OrElse Info.ProductName.Contains("启动")) AndAlso
+                    ElseIf (Info.ProductName.ContainsIgnoreCase("Launcher") OrElse Info.ProductName.Contains(Lang("FormMain.001"))) AndAlso
                         Not Info.ProductName = "Plain Craft Launcher Admin Manager" Then
                         If Launcher Is Nothing Then
                             Launcher = ExeFile
@@ -794,7 +794,7 @@ Public Module ModModpack
                 '尝试使用附带的启动器打开
                 If Launcher IsNot Nothing Then
                     Logger.Info($"找到压缩包中附带的启动器：{Launcher}")
-                    If MyMsgBox($"整合包里似乎自带了启动器，是否换用它继续安装？{vbCrLf}即将打开：{Launcher}", "换用整合包启动器？", "换用", "不换用") = 1 Then
+                    If MyMsgBox($"整合包里似乎自带了启动器，是否换用它继续安装？{vbCrLf}即将打开：{Launcher}", Lang("Modules.Minecraft.ModModpack.097"), Lang("Modules.Minecraft.ModModpack.098"), Lang("Modules.Minecraft.ModModpack.099")) = 1 Then
                         StartProcess(Launcher, "--wait") '要求等待已有的 PCL 退出
                         Logger.Info("为换用整合包中的启动器启动，强制结束程序")
                         FrmMain.EndProgram(False)
@@ -834,18 +834,18 @@ Public Module ModModpack
                 Exit For
             End If
         Next
-        If Match Is Nothing Then Throw New Exception("文件结构不匹配，这可能不是 Minecraft 客户端压缩包？") '没有匹配
+        If Match Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModModpack.103")) '没有匹配
         Dim ArchiveBaseFolder As String = Match.Value.Replace("/", "\").TrimStart("\") '格式例如：包裹文件夹\.minecraft\（最短为空字符串）
         Logger.Info($"检测到压缩包的 .minecraft 根目录：{ArchiveBaseFolder}，命中的版本名：{Match.Groups(1).Value}")
         '获取解压路径
-        MyMsgBox("接下来请选择一个空文件夹，它会被安装到这个文件夹里。", "安装", "继续", ForceWait:=True)
-        Dim TargetFolder As String = Dialogs.SelectFolder("选择安装目标（必须是一个空文件夹）", False).FirstOrDefault
+        MyMsgBox(Lang("Modules.Minecraft.ModModpack.087"), Lang("Modules.Minecraft.ModModpack.088"), Lang("Modules.ModEvent.047"), ForceWait:=True)
+        Dim TargetFolder As String = Dialogs.SelectFolder(Lang("Modules.Minecraft.ModModpack.089"), False).FirstOrDefault
         If TargetFolder Is Nothing Then Throw New OperationCanceledException
-        If TargetFolder.Contains("!") OrElse TargetFolder.Contains(";") Then Hint("Minecraft 文件夹路径中不能含有感叹号或分号！", HintType.Red) : Throw New OperationCanceledException
-        If Not DirectoryUtils.IsEmpty(TargetFolder) Then Hint("请选择一个空文件夹作为安装目标！", HintType.Red) : Throw New OperationCanceledException
+        If TargetFolder.Contains("!") OrElse TargetFolder.Contains(";") Then Hint(Lang("Modules.Minecraft.ModModpack.105"), HintType.Red) : Throw New OperationCanceledException
+        If Not DirectoryUtils.IsEmpty(TargetFolder) Then Hint(Lang("Modules.Minecraft.ModModpack.090"), HintType.Red) : Throw New OperationCanceledException
         '解压
-        Dim Loader As New LoaderCombo(Of String)("解压压缩包", {
-            New LoaderTask(Of String, Integer)("解压压缩包",
+        Dim Loader As New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModModpack.091"), {
+            New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModModpack.091"),
             Sub(Task As LoaderTask(Of String, Integer))
                 ExtractModpackFiles(TargetFolder, FileAddress, Task.CreateCancellationToken(), Task.CreateSyncProgressProvider(ToPercentage:=0.95))
                 '加入文件夹列表

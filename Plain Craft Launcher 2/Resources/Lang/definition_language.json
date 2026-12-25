@@ -1,0 +1,26 @@
+{
+  "zh_cn": {
+    "name": "中文（简体）",
+    "englishName": "Chinese (Simplified)",
+    "region": "中国大陆",
+    "file": "zh_cn.json"
+  },
+  "zh_hk": {
+    "name": "中文（繁體，中國香港特別行政區、中國澳門特別行政區）",
+    "englishName": "Chinese (Traditional)",
+    "region": "中國香港特別行政區、中國澳門特別行政區",
+    "file": "zh_hk.json"
+  },
+  "zh_tw": {
+    "name": "中文（繁體，中國台灣）",
+    "englishName": "Chinese (Traditional)",
+    "region": "中國台灣",
+    "file": "zh_tw.json"
+  },
+  "en_us": {
+    "name": "English(US)",
+    "englishName": "English (United States)",
+    "region": "US",
+    "file": "en_us.json"
+  }
+}

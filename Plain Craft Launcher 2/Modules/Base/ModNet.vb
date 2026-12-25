@@ -1,4 +1,4 @@
-Imports System.Net.Sockets
+﻿Imports System.Net.Sockets
 
 Public Module ModNet
 
@@ -24,7 +24,7 @@ Public Module ModNet
                 Result = Result.Trim((vbCrLf & " ").ToCharArray) 'Authlib-Injector 的结果会在末尾附带一个空行
                 If Not (Result.StartsWithF("{") AndAlso Result.EndsWithF("}")) AndAlso
                    Not (Result.StartsWithF("[") AndAlso Result.EndsWithF("]")) Then
-                    Throw New FormatException("返回结果并非 JSON 格式：" &
+                    Throw New FormatException(Lang("Modules.Base.ModNet.003") &
                     If(Result.Length > 2000, Result.Substring(0, 1000) & "..." & Result.Substring(Result.Length - 1000), Result))
                 End If
             End If
@@ -150,9 +150,9 @@ RequestFinished:
     ''' </summary>
     Public Function NetRequestByLoader(Urls As IEnumerable(Of String), Optional Timeout As Integer = 45000, Optional IsJson As Boolean = False, Optional SimulateBrowserHeaders As Boolean = False) As String
         Dim Temp As String = RequestTaskTempFolder() & "download.txt"
-        Dim NewTask As New LoaderDownload("源码获取 " & GetUuid() & "#", New List(Of NetFile) From {New NetFile(Urls, Temp, New FileChecker With {.IsJson = IsJson}, SimulateBrowserHeaders)})
+        Dim NewTask As New LoaderDownload(Lang("Modules.Base.ModNet.005") & GetUuid() & "#", New List(Of NetFile) From {New NetFile(Urls, Temp, New FileChecker With {.IsJson = IsJson}, SimulateBrowserHeaders)})
         Try
-            NewTask.WaitForExitTime(Timeout, TimeoutMessage:="连接服务器超时（第一下载源：" & Urls.First & "）")
+            NewTask.WaitForExitTime(Timeout, TimeoutMessage:=Lang("Modules.Base.ModNet.006") & Urls.First & "）")
             Dim Result = FileUtils.ReadAsString(Temp)
             FileUtils.Delete(Temp)
             Return Result
@@ -216,7 +216,7 @@ Retry:
     Private Function SendRequest(Url As String, Method As HttpMethod,
             Optional Content As Object = Nothing, Optional Headers As Dictionary(Of String, String) = Nothing,
             Optional SimulateBrowserHeaders As Boolean = False, Optional Timeout As Integer = 25000, Optional Encoding As Encoding = Nothing) As Byte()
-        If RunInUi() AndAlso Not Url.Contains("//127.") Then Throw New Exception("在 UI 线程执行了网络请求")
+        If RunInUi() AndAlso Not Url.Contains("//127.") Then Throw New Exception(Lang("Modules.Base.ModNet.013"))
         Dim Request As HttpRequestMessage = Nothing, CancelToken As CancellationTokenSource = Nothing, Response As HttpResponseMessage = Nothing
         Try
             '构建 RequestClient
@@ -746,7 +746,7 @@ Retry:
                     Case NetState.Finished, NetState.Canceled
                         Return 1
                     Case Else
-                        Throw New ArgumentOutOfRangeException("文件状态未知：" & State)
+                        Throw New ArgumentOutOfRangeException(Lang("Modules.Base.ModNet.020") & State)
                 End Select
             End Get
         End Property
@@ -954,13 +954,13 @@ StartThread:
                             Dim RequiredSpace = If(PathTemp.StartsWithF(DriveName), ContentLength * 1.1, 0) +
                                                 If(LocalPath.StartsWithF(DriveName), ContentLength + 5 * 1024 * 1024, 0)
                             If RequiredSpace > 0 AndAlso Drive.TotalFreeSpace < RequiredSpace Then
-                                Throw New Exception(DriveName & " 盘空间不足，无法进行下载。" & vbCrLf & "需要至少 " & StringUtils.FormatByteSize(RequiredSpace) & " 空间，但当前仅剩余 " & StringUtils.FormatByteSize(Drive.TotalFreeSpace) & "。" &
-                                                    If(PathTemp.StartsWithF(DriveName), vbCrLf & vbCrLf & "下载时需要与文件同等大小的空间存放缓存，你可以在设置中调整缓存文件夹的位置。", ""))
+                                Throw New Exception(DriveName & Lang("Modules.Base.ModNet.032") & vbCrLf & Lang("Modules.Base.ModNet.033") & StringUtils.FormatByteSize(RequiredSpace) & Lang("Modules.Base.ModNet.034") & StringUtils.FormatByteSize(Drive.TotalFreeSpace) & "。" &
+                                                    If(PathTemp.StartsWithF(DriveName), vbCrLf & vbCrLf & Lang("Modules.Base.ModNet.035"), ""))
                             End If
                         Next
                     End If
                 ElseIf FileSize < 0 Then
-                    Throw New Exception("非首线程运行时，尚未获取文件大小")
+                    Throw New Exception(Lang("Modules.Base.ModNet.036"))
                 ElseIf Th.DownloadStart > 0 AndAlso ContentLength >= FileSize Then
 NotSupportRange:
                     SyncLock LockSource
@@ -1024,12 +1024,12 @@ NotSupportRange:
                         '检查速度是否过慢
                         If Th.LastReceiveTime > 0 AndAlso DeltaTime > 5000 AndAlso DeltaTime > RealDataCount AndAlso '数据包间隔大于 5s，且速度小于 1K/s
                                     Th.Source.SingleThread Is Nothing Then '且并非单线程下载
-                            Throw New TimeoutException("由于速度过慢断开链接，下载 " & RealDataCount & " B，消耗 " & DeltaTime & " ms。")
+                            Throw New TimeoutException(Lang("Modules.Base.ModNet.039") & RealDataCount & Lang("Modules.Base.ModNet.040") & DeltaTime & " ms。")
                         End If
                         Th.LastReceiveTime = GetTimeMs()
                     ElseIf Th.LastReceiveTime > 0 AndAlso DeltaTime > Timeout Then
                         '无数据，且已超时
-                        Throw New TimeoutException("操作超时，无数据。")
+                        Throw New TimeoutException(Lang("Modules.Base.ModNet.041"))
                     End If
                     HttpDataCount = ResponseStream.ReadAsync(ResponseBytes, 0, 16384, CancelToken.Token).GetResultWithTimeout(CancelToken, Timeout)
                 End While
@@ -1079,7 +1079,7 @@ SourceBreak:
             Dim IsRangeNotSupported As Boolean = TypeOf ex Is RangeNotSupportedException OrElse ex.Message.Contains("(416)")
             If IsMergeFailure OrElse IsRangeNotSupported OrElse
                ex.Message.Contains("(502)") OrElse ex.Message.Contains("(404)") OrElse
-               ex.Message.Contains("未能解析") OrElse ex.Message.Contains("无返回数据") OrElse ex.Message.Contains("空间不足") OrElse
+               ex.Message.Contains(Lang("Modules.Base.ModNet.047")) OrElse ex.Message.Contains(Lang("Modules.Base.ModNet.048")) OrElse ex.Message.Contains(Lang("Modules.Base.ModNet.049")) OrElse
                ((ex.Message.Contains("(403)") OrElse ex.Message.Contains("(429)")) AndAlso Not Th.Source.Url.Contains("bmclapi")) OrElse 'BMCLAPI 的部分源在高频率请求下会返回 403/429，所以不应因此禁用下载源
                (Th.Source.FailCount >= NetTaskThreadLimit.Clamp(5, 30) AndAlso DownloadDone < 1) OrElse Th.Source.FailCount > NetTaskThreadLimit + 2 Then
                 '当一个下载源有多个线程在下载时，只选择其中一个线程进行后续处理
@@ -1097,7 +1097,7 @@ SourceBreak:
                     SyncLock LockSource
                         SourcesOnce.Remove(Th.Source)
                     End SyncLock
-                    If ex.Message.Contains("空间不足") Then
+                    If ex.Message.Contains(Lang("Modules.Base.ModNet.049")) Then
                         '硬盘空间不足：强制失败
                         Fail(ex)
                     ElseIf HasAvailableSource() AndAlso Not IsMergeFailure Then
@@ -1333,7 +1333,7 @@ Retry:
                 Return _Progress
             End Get
             Set(value As Double)
-                Throw New Exception("文件下载不允许指定进度")
+                Throw New Exception(Lang("Modules.Base.ModNet.067"))
             End Set
         End Property
         Private _Progress As Double = 0
@@ -1412,17 +1412,17 @@ FinishExCatch:
                         Return
                     End If
                     For Each File As NetFile In Files
-                        If File Is Nothing Then Throw New ArgumentException("存在空文件请求！")
+                        If File Is Nothing Then Throw New ArgumentException(Lang("Modules.Base.ModNet.069"))
                         For Each Source As NetSource In File.Sources
                             If Not (Source.Url.StartsWithF("https://", True) OrElse Source.Url.StartsWithF("http://", True)) Then
-                                Source.Ex = New ArgumentException("输入的下载链接不正确：" & Source.Url)
+                                Source.Ex = New ArgumentException(Lang("Modules.Base.ModNet.070") & Source.Url)
                                 Source.IsFailed = True
                             End If
                         Next
-                        If Not File.HasAvailableSource() Then Throw New ArgumentException("输入的下载链接不正确！")
+                        If Not File.HasAvailableSource() Then Throw New ArgumentException(Lang("Modules.Base.ModNet.071"))
                         File.LocalPath = File.LocalPath.Replace("/", "\")
-                        If Not File.LocalPath.Contains(":\") Then Throw New ArgumentException("输入的本地文件地址不正确：" & File.LocalPath)
-                        If File.LocalPath.EndsWithF("\") Then Throw New ArgumentException("请输入含文件名的完整文件路径：" & File.LocalPath)
+                        If Not File.LocalPath.Contains(":\") Then Throw New ArgumentException(Lang("Modules.Base.ModNet.072") & File.LocalPath)
+                        If File.LocalPath.EndsWithF("\") Then Throw New ArgumentException(Lang("Modules.Base.ModNet.073") & File.LocalPath)
                         DirectoryUtils.Create(PathUtils.RemoveLastPart(File.LocalPath)) '创建目标文件夹
                     Next
                     '接入下载管理器，获取新开始下载的文件列表
@@ -1467,9 +1467,9 @@ FinishExCatch:
                         Next
                     End If
                 Catch ex As Exception
-                    OnFail(New List(Of Exception) From {New Exception("下载初始化失败", ex)})
+                    OnFail(New List(Of Exception) From {New Exception(Lang("Modules.Base.ModNet.075"), ex)})
                 End Try
-            End Sub, "L/下载 " & Uuid)
+            End Sub, Lang("Modules.Base.ModNet.076") & Uuid)
         End Sub
         Private Sub CheckExistingFiles(Files As List(Of NetFile), FolderList As List(Of String))
             Try
@@ -1503,7 +1503,7 @@ FinishExCatch:
                     End SyncLock
                 Next
             Catch ex As Exception
-                OnFail(New List(Of Exception) From {New Exception("下载已存在文件查找失败", ex)})
+                OnFail(New List(Of Exception) From {New Exception(Lang("Modules.Base.ModNet.080"), ex)})
             End Try
         End Sub
         Private Function CheckExistingFile(FolderList As List(Of String), VersionFolders As List(Of String), File As NetFile) As String
@@ -1591,7 +1591,7 @@ FinishExCatch:
         Public Sub OnFail(ExList As List(Of Exception))
             SyncLock LockState
                 If State >= LoadState.Finished Then Return
-                If ExList Is Nothing OrElse Not ExList.Any() Then ExList = New List(Of Exception) From {New Exception("未知错误！")}
+                If ExList Is Nothing OrElse Not ExList.Any() Then ExList = New List(Of Exception) From {New Exception(Lang("Modules.Base.ModLoader.006"))}
                 '寻找有效的错误信息
                 Dim UsefulExs = ExList.Where(Function(e) Not e.IsCanceled AndAlso TypeOf e IsNot TimeoutException).ToList
                 [Error] = If(UsefulExs.FirstOrDefault, ExList.FirstOrDefault)
@@ -1600,10 +1600,10 @@ FinishExCatch:
                     If File.State <> NetState.Canceled Then Continue For
                     If File.Sources.All(Function(s) s.Ex.IsCanceled OrElse TypeOf s.Ex Is TimeoutException) Then Continue For
                     Dim Detail As String = File.Sources.Select(Function(s) $"{If(s.Ex Is Nothing, "无错误信息。", s.Ex.GetDisplay(False))}（{s.Url}）").Join(vbCrLf)
-                    [Error] = New Exception("文件下载失败：" & File.LocalPath & vbCrLf &
-                                            "各下载源的错误如下：" & vbCrLf & Detail, [Error])
+                    [Error] = New Exception(Lang("Modules.Base.ModNet.081") & File.LocalPath & vbCrLf &
+                                            Lang("Modules.Base.ModNet.082") & vbCrLf & Detail, [Error])
                     '上报
-                    Telemetry("文件下载失败",
+                    Telemetry(Lang("Modules.Base.ModNet.083"),
                               "FileName", File.LocalName,
                               "Exception", Detail)
                     Exit For
@@ -1616,7 +1616,7 @@ FinishExCatch:
                 TaskFile.Cancel(Me)
             Next
             '在退出同步锁后再进行日志输出
-            Logger.Error(New AggregateException(ExList), "下载加载器失败", LogBehavior.None)
+            Logger.Error(New AggregateException(ExList), Lang("Modules.Base.ModNet.084"), LogBehavior.None)
         End Sub
         Public Overrides Sub Cancel()
             SyncLock LockState
@@ -1846,7 +1846,7 @@ FinishExCatch:
     Public Function HasDownloadingTask(Optional IgnoreCustomDownload As Boolean = False) As Boolean
         Return LoaderTaskbar.Any(
         Function(Task) Task.Show AndAlso Task.State = LoadState.Loading AndAlso
-                       (Not IgnoreCustomDownload OrElse Not Task.Name.ToString.Contains("自定义下载")))
+                       (Not IgnoreCustomDownload OrElse Not Task.Name.ToString.Contains(Lang("Modules.Base.ModNet.097"))))
     End Function
 
 #End Region
@@ -1885,7 +1885,7 @@ FinishExCatch:
             Dim Range = Enumerable.Range(port, ConsecutiveCount)
             If Not Range.Any(Function(p) UsedPorts.Contains(p)) Then Return Range.ToList
         Next
-        Throw New Exception("未能找到可用的端口！")
+        Throw New Exception(Lang("Modules.Base.ModNet.099"))
     End Function
 
 #End Region

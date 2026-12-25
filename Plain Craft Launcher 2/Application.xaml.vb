@@ -1,4 +1,4 @@
-Imports System.Reflection
+﻿Imports System.Reflection
 Imports System.Windows.Threading
 
 Public Class Application
@@ -12,6 +12,8 @@ Public Class Application
             If Not (e.Args.Contains("--update") OrElse e.Args.Contains("--gpu") OrElse e.Args.Contains("--memory")) Then '若是通过命令行调用，则不检查单例、不轮换日志（#9137）
                 WaitingMutex(e)
                 Logger.Instance = New PclLogger With {.logFolder = Paths.BaseThenName, .MinLevel = If(ModeDebug, LogLevel.Trace, LogLevel.Info)}
+                '初始化多语言（读取语言定义与语言文件，并根据设置或系统语言确定当前语言）
+                ModLanguage.Load()
             End If
             '提升主线程优先级
             Thread.CurrentThread.Priority = ThreadPriority.Highest
@@ -62,7 +64,7 @@ Public Class Application
                     Try
                         PageOtherTest.MemoryOptimizeInternal(False)
                     Catch ex As Exception
-                        MsgBox(ex.Message, MsgBoxStyle.Critical, "内存优化失败")
+                        MsgBox(ex.Message, MsgBoxStyle.Critical, Lang("Application_xaml.003"))
                         Environment.Exit(-1)
                     End Try
                     If My.Computer.Info.AvailablePhysicalMemory < Ram Then '避免 ULong 相减出现负数
@@ -79,10 +81,10 @@ Public Class Application
                 CheckPermissionWithException(Paths.Base & "PCL\")
             Catch ex As Exception
                 MsgBox($"PCL 没有对当前文件夹的权限（{Paths.Base}PCL\），请尝试：" & vbCrLf &
-                  "1. 将 PCL 移动到其他文件夹" & If(PathUtils.GetDiskName(Paths.Base) = "C"c, "，例如 C 盘和桌面以外的其他位置。", "。") & vbCrLf &
-                  "2. 删除当前目录中的 PCL 文件夹，然后再试。" & vbCrLf &
-                  "3. 右键 PCL 选择属性，打开 兼容性 中的 以管理员身份运行此程序。",
-                MsgBoxStyle.Critical, "运行环境错误")
+                  Lang("Application_xaml.005") & If(PathUtils.GetDiskName(Paths.Base) = "C"c, Lang("Application_xaml.006"), "。") & vbCrLf &
+                  Lang("Application_xaml.007") & vbCrLf &
+                  Lang("Application_xaml.008"),
+                MsgBoxStyle.Critical, Lang("Application_xaml.009"))
                 Environment.[Exit](ProcessReturnValues.Cancel)
             End Try
 RetryCacheCheck:
@@ -91,9 +93,9 @@ RetryCacheCheck:
                 CheckPermissionWithException(PathTemp)
             Catch ex As Exception
                 If PathUtils.IsSame(PathTemp, Path.GetTempPath() & "PCL\") Then
-                    MyMsgBox("PCL 无法访问缓存文件夹，可能导致程序出错或无法正常使用！" & vbCrLf & vbCrLf & "错误原因：" & ex.GetDisplay(True), "缓存文件夹不可用")
+                    MyMsgBox(Lang("Application_xaml.010") & vbCrLf & vbCrLf & Lang("Application_xaml.011") & ex.GetDisplay(True), Lang("Application_xaml.012"))
                 Else
-                    MyMsgBox("手动设置的缓存文件夹不可用，PCL 将使用默认缓存文件夹。" & vbCrLf & vbCrLf & "错误原因：" & ex.GetDisplay(True), "缓存文件夹不可用")
+                    MyMsgBox(Lang("Application_xaml.013") & vbCrLf & vbCrLf & Lang("Application_xaml.011") & ex.GetDisplay(True), Lang("Application_xaml.012"))
                     Settings.Set("SystemSystemCache", "")
                     PathTemp = Path.GetTempPath() & "PCL\"
                     GoTo RetryCacheCheck
@@ -129,11 +131,11 @@ RetryCacheCheck:
             Logger.Info($"管理员权限：{WindowsUtils.HasAdminRole()}")
             '检测异常环境
             If Paths.Base.Contains(Path.GetTempPath()) OrElse Paths.Base.Contains("AppData\Local\Temp\") Then
-                MyMsgBox("请将 PCL 从压缩包中解压后再使用！" & vbCrLf & "如果不会解压，可以在网上寻找教程。", "需要解压！", "我知道了", IsWarn:=True, ForceWait:=True)
+                MyMsgBox(Lang("Application_xaml.020") & vbCrLf & Lang("Application_xaml.021"), Lang("Application_xaml.022"), Lang("Application_xaml.023"), IsWarn:=True, ForceWait:=True)
                 FormMain.EndProgramForce(ProcessReturnValues.Cancel)
             End If
             If Not Environment.Is64BitOperatingSystem Then
-                MyMsgBox("PCL 和新版 Minecraft 均不再支持 32 位系统，请重装为 64 位系统后再进行游戏！", "环境警告", "我知道了", IsWarn:=True, ForceWait:=True)
+                MyMsgBox(Lang("Application_xaml.024"), Lang("Application_xaml.025"), Lang("Application_xaml.023"), IsWarn:=True, ForceWait:=True)
                 FormMain.EndProgramForce(ProcessReturnValues.Cancel)
             End If
             '计时
@@ -141,8 +143,8 @@ RetryCacheCheck:
             ApplicationStartTick = GetTimeMs()
             AniControlEnabled += 1
             '启动器加载完成后自动检查更新（GitHub 与 Gitee 双源）
+            '注：更新完成提示在 FormMain 加载完成后展示，避免弹出独立对话框
             RunInThread(Sub()
-                            UpdateDoneShow() '若刚完成过更新，先展示“更新完成”窗口
                             Thread.Sleep(10000) '延迟 10 秒，避免影响启动速度
                             UpdateCheckAuto()
                         End Sub)
@@ -152,7 +154,7 @@ RetryCacheCheck:
                 FilePath = PathExe
             Catch
             End Try
-            MsgBox(ex.GetDisplay(True) & vbCrLf & "PCL 所在路径：" & If(String.IsNullOrEmpty(FilePath), "获取失败", FilePath), MsgBoxStyle.Critical, "PCL 初始化错误")
+            MsgBox(ex.GetDisplay(True) & vbCrLf & Lang("Application_xaml.027") & If(String.IsNullOrEmpty(FilePath), Lang("Application_xaml.028"), FilePath), MsgBoxStyle.Critical, Lang("Application_xaml.029"))
             FormMain.EndProgramForce(ProcessReturnValues.Exception)
         End Try
     End Sub
@@ -210,7 +212,7 @@ RetryCacheCheck:
         If IsProgramEnding Then Return
         FeedbackInfo()
         Dim Detail As String = e.Exception.GetDisplay(True)
-        If Detail.Contains("System.Windows.Threading.Dispatcher.Invoke") OrElse Detail.Contains("MS.Internal.AppModel.ITaskbarList.HrInit") OrElse Detail.Contains("未能加载文件或程序集") OrElse
+        If Detail.Contains("System.Windows.Threading.Dispatcher.Invoke") OrElse Detail.Contains("MS.Internal.AppModel.ITaskbarList.HrInit") OrElse Detail.Contains(Lang("Application_xaml.032")) OrElse
            Detail.Contains(".NET Framework") Then ' “自动错误判断” 的结果分析
             OldEnvironmentAssert(e.Exception)
         Else

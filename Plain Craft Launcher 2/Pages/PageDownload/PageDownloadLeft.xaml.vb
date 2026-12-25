@@ -1,4 +1,4 @@
-Public Class PageDownloadLeft
+﻿Public Class PageDownloadLeft
     Implements IRefreshable
 
 #Region "页面切换"
@@ -39,7 +39,7 @@ Public Class PageDownloadLeft
                 If FrmDownloadDataPack Is Nothing Then FrmDownloadDataPack = New PageDownloadDataPack
                 Return FrmDownloadDataPack
             Case Else
-                Throw New Exception("未知的下载子页面种类：" & ID)
+                Throw New Exception(Lang("Pages.PageDownload.PageDownloadLeft_xaml.001") & ID)
         End Select
     End Function
 
@@ -138,7 +138,7 @@ Public Class PageDownloadLeft
                 End If
                 ItemDataPack.Checked = True
         End Select
-        Hint("正在刷新……", Log:=False)
+        Hint(Lang("Pages.PageDownload.PageDownloadLeft_xaml.003"), Log:=False)
     End Sub
 
     '点击返回

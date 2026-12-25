@@ -1,4 +1,4 @@
-''' <summary>
+﻿''' <summary>
 ''' 版本修改页：完整还原已安装组件后，复用安装页的选择交互。
 ''' </summary>
 Public Class PageDownloadModify
@@ -21,7 +21,7 @@ Public Class PageDownloadModify
 
     Public Overrides Sub LoaderInit() '父级 Handles Me.Initialized
         ControlInit()
-        InitLoader = New LoaderTask(Of McInstance, Object)("初始化版本修改", AddressOf LoadInstance)
+        InitLoader = New LoaderTask(Of McInstance, Object)(Lang("Pages.PageDownload.PageDownloadModify.001"), AddressOf LoadInstance)
         PageLoaderInit(LoadMinecraft, PanLoad, PanAllBack, Nothing, InitLoader, AddressOf LoadInstanceFinished, Function() PageInstanceLeft.Instance)
     End Sub
     Public Overrides Sub Init() '父级 Handles Me.Loaded
@@ -71,14 +71,14 @@ Public Class PageDownloadModify
         If Manifest IsNot Nothing Then
             '有清单：从清单读取
             Components = Manifest.Components
-            If Components Is Nothing Then Throw New Exception("安装清单缺少组件信息，无法还原已安装组件。")
+            If Components Is Nothing Then Throw New Exception(Lang("Pages.PageDownload.PageDownloadModify.004"))
             IsVanillaVersionReliable = True
         Else
             '无清单：通过版本 JSON 获取
             Dim VersionInfo = New McInstance(Task.Input.PathVersion).Version
-            If VersionInfo.VanillaName = "Unknown" Then Throw New Exception("无法确定 Minecraft 版本，无法修改")
+            If VersionInfo.VanillaName = "Unknown" Then Throw New Exception(Lang("Pages.PageDownload.PageDownloadModify.005"))
             Dim UnknownLoaders = VersionInfo.ModLoaderVersions.
-                Where(Function(Loader) String.IsNullOrWhiteSpace(Loader.Value) OrElse Loader.Value = "未知版本").
+                Where(Function(Loader) String.IsNullOrWhiteSpace(Loader.Value) OrElse Loader.Value = Lang("FormMain_xaml.102")).
                 Select(Function(Loader) Loader.Key.ToString()).ToList()
             If UnknownLoaders.Any() Then Throw New Exception($"无法确定 {UnknownLoaders.Join("、")} 的版本，无法修改")
             Components = New McComponents(VersionInfo.VanillaName, VersionInfo.ModLoaderVersions)
@@ -86,7 +86,7 @@ Public Class PageDownloadModify
             IsVanillaVersionReliable = VersionInfo.Reliable
         End If
         Dim MinecraftVersion = Components.MinecraftVersion
-        If String.IsNullOrWhiteSpace(MinecraftVersion) Then Throw New Exception("无法确定当前 Minecraft 版本，请检查版本文件")
+        If String.IsNullOrWhiteSpace(MinecraftVersion) Then Throw New Exception(Lang("Pages.PageDownload.PageDownloadModify.008"))
         '等待子列表加载器完成获取
         Dim LoaderList As New Dictionary(Of String, LoaderBase) From {
             {"Minecraft", DlClientListLoader}, {"OptiFine", DlOptiFineListLoader}, {"LiteLoader", DlLiteLoaderListLoader},
@@ -104,7 +104,7 @@ Public Class PageDownloadModify
             For Each Pair In LoaderList
                 Dim Loader = Pair.Value
                 If Loader.State = LoadState.Failed Then
-                    If Loader Is ForgeLoader AndAlso Loader.Error.Message = "无" Then Continue For 'Forge 无版本时不报错
+                    If Loader Is ForgeLoader AndAlso Loader.Error.Message = Lang("Modules.Minecraft.ModDownload.043") Then Continue For 'Forge 无版本时不报错
                     Throw New Exception($"获取 {Pair.Key} 版本列表失败，请稍后再试，或使用 VPN 改善网络环境", Loader.Error)
                 ElseIf Loader.State = LoadState.Canceled Then
                     Throw New Exception($"获取 {Pair.Key} 版本列表被中断，请稍后再试，或使用 VPN 改善网络环境")
@@ -130,7 +130,7 @@ Public Class PageDownloadModify
                 If DlOptiFineListBmclapiLoader.State <> LoadState.Finished Then DlOptiFineListBmclapiLoader.WaitForExit()
                 DlOptiFineListLoader.Output = DlOptiFineListBmclapiLoader.Output
             End If
-        ElseIf OptiFineVersion IsNot Nothing AndAlso OptiFineVersion <> "未知版本" Then
+        ElseIf OptiFineVersion IsNot Nothing AndAlso OptiFineVersion <> Lang("FormMain_xaml.102") Then
             SelectedOptiFine = DlOptiFineListLoader.Output.Value.FirstOrDefault(
                 Function(v) v.Inherit = MinecraftVersion AndAlso
                     v.InstanceName.AfterLast("-OptiFine_").Replace("HD_U_", "") = OptiFineVersion.Replace("HD_U_", ""))
@@ -318,7 +318,7 @@ Public Class PageDownloadModify
         TextSelectName.Margin = New Thickness(56, 16, 16, 0)
         LabSelectName.Text = $"原名 :   {OriginalName}"
         UpdateOriginalNameVisibility()
-        BtnStart.Text = "开始修改"
+        BtnStart.Text = Lang("Pages.PageDownload.PageDownloadModify.026")
         BtnStart.Logo = FrmInstanceLeft.ItemModify.Logo
         AutoSelectedFabricApi = SelectedFabric IsNot Nothing
         AutoSelectedOptiFabric = SelectedFabric IsNot Nothing AndAlso SelectedOptiFine IsNot Nothing
@@ -345,13 +345,13 @@ Public Class PageDownloadModify
         BtnLiteLoaderRestore.Tag = SelectedLiteLoader
         ImgMinecraftOld.Source = VanillaIcon
         LabMinecraftOld.Text = LabMinecraftVersion.Text
-        LabOptiFineOld.Text = If(SelectedOptiFine Is Nothing, "无", LabOptiFine.Text)
-        LabForgeOld.Text = If(SelectedForge Is Nothing, "无", LabForge.Text)
-        LabNeoForgeOld.Text = If(SelectedNeoForge Is Nothing, "无", LabNeoForge.Text)
-        LabFabricOld.Text = If(SelectedFabric Is Nothing, "无", LabFabric.Text)
-        LabLiteLoaderOld.Text = If(SelectedLiteLoader Is Nothing, "无", LabLiteLoader.Text)
-        LabFabricApiOld.Text = If(SelectedFabricApi Is Nothing, "无", LabFabricApi.Text)
-        LabOptiFabricOld.Text = If(SelectedOptiFabric Is Nothing, "无", LabOptiFabric.Text)
+        LabOptiFineOld.Text = If(SelectedOptiFine Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabOptiFine.Text)
+        LabForgeOld.Text = If(SelectedForge Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabForge.Text)
+        LabNeoForgeOld.Text = If(SelectedNeoForge Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabNeoForge.Text)
+        LabFabricOld.Text = If(SelectedFabric Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabFabric.Text)
+        LabLiteLoaderOld.Text = If(SelectedLiteLoader Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabLiteLoader.Text)
+        LabFabricApiOld.Text = If(SelectedFabricApi Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabFabricApi.Text)
+        LabOptiFabricOld.Text = If(SelectedOptiFabric Is Nothing, Lang("Modules.Minecraft.ModDownload.043"), LabOptiFabric.Text)
         RefreshComparisons()
     End Sub
 
@@ -401,7 +401,7 @@ Public Class PageDownloadModify
                             Continue For
                         End If
                         If DirectCast(Loader, LoaderTask(Of String, List(Of DlForgeVersionEntry))).Input <> VanillaName Then Continue For
-                        If Loader.State = LoadState.Failed AndAlso Loader.Error.Message = "无" Then
+                        If Loader.State = LoadState.Failed AndAlso Loader.Error.Message = Lang("Modules.Minecraft.ModDownload.043") Then
                             PendingComponents.Remove(LoadingComponent)
                             Continue For
                         End If
@@ -526,29 +526,29 @@ Public Class PageDownloadModify
             If RestoreButton Is BtnOptiFineRestore Then
                 UnavailableReason = LoadOptiFineGetError()
             ElseIf RestoreButton Is BtnForgeRestore Then
-                UnavailableReason = If(McVersion.IsStandardFormat(VanillaName), LoadForgeGetError(), "无")
+                UnavailableReason = If(McVersion.IsStandardFormat(VanillaName), LoadForgeGetError(), Lang("Modules.Minecraft.ModDownload.043"))
             ElseIf RestoreButton Is BtnNeoForgeRestore Then
-                UnavailableReason = If(CardNeoForge.Visibility = Visibility.Collapsed, "无", LoadNeoForgeGetError())
+                UnavailableReason = If(CardNeoForge.Visibility = Visibility.Collapsed, Lang("Modules.Minecraft.ModDownload.043"), LoadNeoForgeGetError())
             ElseIf RestoreButton Is BtnFabricRestore Then
-                UnavailableReason = If(CardFabric.Visibility = Visibility.Collapsed, "无", LoadFabricGetError())
+                UnavailableReason = If(CardFabric.Visibility = Visibility.Collapsed, Lang("Modules.Minecraft.ModDownload.043"), LoadFabricGetError())
             ElseIf RestoreButton Is BtnLiteLoaderRestore Then
-                UnavailableReason = If(CardLiteLoader.Visibility = Visibility.Collapsed, "无", LoadLiteLoaderGetError())
+                UnavailableReason = If(CardLiteLoader.Visibility = Visibility.Collapsed, Lang("Modules.Minecraft.ModDownload.043"), LoadLiteLoaderGetError())
             ElseIf RestoreButton Is BtnFabricApiRestore Then
                 UnavailableReason = LoadFabricApiGetError()
             ElseIf RestoreButton Is BtnOptiFabricRestore Then
                 UnavailableReason = LoadOptiFabricGetError()
             End If
-            NewText = If(UnavailableReason, "可以添加")
+            NewText = If(UnavailableReason, Lang("Pages.PageDownload.PageDownloadInstall_xaml.004"))
         End If
         '修改对比
-        Dim IsPending = NewVersion Is Nothing AndAlso (NewText = "获取中……" OrElse NewText.StartsWithF("获取失败："))
+        Dim IsPending = NewVersion Is Nothing AndAlso (NewText = Lang("Pages.PageDownload.PageDownloadInstall_xaml.022") OrElse NewText.StartsWithF(Lang("Pages.PageDownload.PageDownloadInstall_xaml.047")))
         Dim IsChanged = OldVersion <> NewVersion AndAlso Not IsPending
         CanRestore = IsChanged AndAlso OldVersion IsNot Nothing AndAlso CanRestore
         ComparePanel.Visibility = If(IsChanged, Visibility.Visible, Visibility.Collapsed)
         CurrentPanel.Visibility = If(IsChanged, Visibility.Collapsed, Visibility.Visible)
         '还原与取消安装按钮
         RestoreButton.Visibility = If(CanRestore, Visibility.Visible, Visibility.Collapsed)
-        If ClearButton IsNot Nothing Then ClearButton.ToolTip = If(OldVersion Is Nothing, "取消安装", "移除")
+        If ClearButton IsNot Nothing Then ClearButton.ToolTip = If(OldVersion Is Nothing, Lang("Pages.PageDownload.PageDownloadInstall.002"), Lang("Pages.PageDownload.PageDownloadModify.027"))
         Dim HasClearButton = ClearButton IsNot Nothing AndAlso ClearButton.Visibility = Visibility.Visible
         RestoreButton.Margin = New Thickness(0, 5, If(CanRestore AndAlso HasClearButton, 60, 32), 0)
         ComparePanel.Margin = New Thickness(ComparePanel.Margin.Left, ComparePanel.Margin.Top,
@@ -570,7 +570,7 @@ Public Class PageDownloadModify
         NewSide.Children(0).Visibility = If(NewVersion Is Nothing, Visibility.Collapsed, Visibility.Visible)
         Dim NewLabel = CType(NewSide.Children(1), TextBlock)
         NewLabel.Margin = If(NewVersion Is Nothing, New Thickness(0), New Thickness(7, 0, 0, 0))
-        NewLabel.Text = If(NewVersion Is Nothing, "移除", NewText)
+        NewLabel.Text = If(NewVersion Is Nothing, Lang("Pages.PageDownload.PageDownloadModify.027"), NewText)
         If NewVersion Is Nothing AndAlso UnavailableReason IsNot Nothing Then
             NewLabel.Inlines.Add(New Run($"（{If(UnavailableReason = "无", "无可用版本", UnavailableReason)}）") With {.Foreground = ColorGray4})
         End If
@@ -677,15 +677,15 @@ Public Class PageDownloadModify
         Dim Warnings As New List(Of String)
         If (SelectedForge IsNot Nothing OrElse SelectedNeoForge IsNot Nothing OrElse SelectedFabric IsNot Nothing) AndAlso
            Not PathUtils.IsSame(TargetInstance.PathIndie, TargetInstance.PathVersion) Then
-            Warnings.Add("该版本尚未开启版本隔离，可能与别的 MC 版本共用同一个 Mod 和存档文件夹。" & vbCrLf &
-                         "修改版本后，已有的 Mod、存档等需要手动迁移到新的游戏目录。")
+            Warnings.Add(Lang("Pages.PageDownload.PageDownloadModify.028") & vbCrLf &
+                         Lang("Pages.PageDownload.PageDownloadModify.029"))
         End If
         Dim IsMinecraftVersionChanged = InitialTarget.MinecraftVersion <> Target.MinecraftVersion
         If Not IsVanillaVersionReliable AndAlso Not IsMinecraftVersionChanged Then
             Warnings.Add($"PCL 未能精准识别该版本，请确认它是不是 Minecraft {InitialTarget.MinecraftVersion}，如果不正确，请取消并选择正确的版本！")
         End If
         If Not Configs.HintModifyInstanceWarning.Get() Then
-            Warnings.Add("如果该版本安装了 PCL 不兼容的加载器，或经过第三方修改，这些改动将会丢失！")
+            Warnings.Add(Lang("Pages.PageDownload.PageDownloadModify.031"))
         End If
         Dim IsModLoaderChanged As Boolean = False
         For Each Loader In InitialTarget.ModLoaderVersions.Keys.Union(Target.ModLoaderVersions.Keys)
@@ -698,10 +698,10 @@ Public Class PageDownloadModify
             End If
         Next
         If (IsModLoaderChanged OrElse IsMinecraftVersionChanged) AndAlso InitialTarget.ModLoaderVersions.Any Then
-            Warnings.Add("现有的 Mod、资源包等在修改后可能会不兼容！")
+            Warnings.Add(Lang("Pages.PageDownload.PageDownloadModify.032"))
         End If
         If Warnings.Any() Then
-            If MyMsgBox("请注意：" & vbCrLf & "• " & Warnings.Join(vbCrLf & "• "), "修改确认", "开始修改", "取消", IsWarn:=True) <> 1 Then Return
+            If MyMsgBox(Lang("Pages.PageDownload.PageDownloadModify.033") & vbCrLf & "• " & Warnings.Join(vbCrLf & "• "), Lang("Pages.PageDownload.PageDownloadModify.034"), Lang("Pages.PageDownload.PageDownloadModify.026"), Lang("FormMain_xaml.045"), IsWarn:=True) <> 1 Then Return
         End If
         If Not Configs.HintModifyInstanceWarning.Get() Then Configs.HintModifyInstanceWarning.Set(True)
         '开始修改
@@ -713,7 +713,7 @@ Public Class PageDownloadModify
                 If PageInstanceLeft.Instance IsNot Nothing AndAlso PathUtils.IsSame(PageInstanceLeft.Instance.PathVersion, OldPath) Then PageInstanceLeft.Instance = RenamedInstance
                 If McInstanceSelected IsNot Nothing AndAlso PathUtils.IsSame(McInstanceSelected.PathVersion, OldPath) Then McInstanceSelected = RenamedInstance
                 PageInstanceLeft.ReloadCurrentJava()
-                Hint("重命名成功！", HintType.Green)
+                Hint(Lang("Pages.PageDownload.PageDownloadModify.035"), HintType.Green)
                 LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:="versions\")
                 FrmMain.PageBack()
             Catch ex As Exception

@@ -1,4 +1,4 @@
-Public Class ResourceSearcher
+﻿Public Class ResourceSearcher
     Private Const RESULT_PAGE_SIZE = 40
     Private Const MSG_NO_CHINESE_RESULT As String = "无搜索结果，请尝试搜索其英文名称"
 
@@ -159,7 +159,7 @@ Public Class ResourceSearcher
     ''' 根据搜索请求获取一系列的工程列表。
     ''' </summary>
     Public Shared Function GetLoader(InputDelegate As Func(Of SearchRequest)) As LoaderTask(Of SearchRequest, Integer)
-        Return New LoaderTask(Of SearchRequest, Integer)("社区资源获取", AddressOf Run, InputDelegate) With {.ReloadTimeout = 60 * 1000}
+        Return New LoaderTask(Of SearchRequest, Integer)(Lang("Modules.Resource.ResourceSearcher.002"), AddressOf Run, InputDelegate) With {.ReloadTimeout = 60 * 1000}
     End Function
     Private Shared Sub Run(Task As LoaderTask(Of SearchRequest, Integer))
         Dim Request As SearchRequest = Task.Input
@@ -172,7 +172,7 @@ Public Class ResourceSearcher
             Return
         ElseIf Not Request.CanContinue Then
             If Not Storage.Results.Any() Then
-                Throw New Exception("没有符合条件的结果")
+                Throw New Exception(Lang("Modules.Resource.ResourceSearcher.005"))
             Else
                 Logger.Info($"已有 {Storage.Results.Count} 个结果，少于所需的 {Request.TargetResultCount} 个结果，但无法继续获取，结束处理")
                 Return
@@ -316,7 +316,7 @@ NextPage:
                         Dim ProjectList As New List(Of ResourceProject)
                         For Each JsonEntry As JObject In RequestResult("data")
                             Dim Project As New ResourceProject(JsonEntry)
-                            If Request.Type = ResourceTypes.ResourcePack AndAlso Project.Tags.Contains("数据包") Then Continue For 'CurseForge 将一些数据包分类成了资源包
+                            If Request.Type = ResourceTypes.ResourcePack AndAlso Project.Tags.Contains(Lang("Modules.Resource.ResourceProject.048")) Then Continue For 'CurseForge 将一些数据包分类成了资源包
                             If Request.Type <> ResourceTypes.Any AndAlso Not Project.Types.HasFlagF(Request.Type) Then Continue For '过滤分区不匹配的搜索结果（#8265）
                             ProjectList.Add(Project)
                         Next
@@ -426,11 +426,11 @@ NextPage:
                     If IsChineseSearch AndAlso Not (Request.Type = ResourceTypes.Mod OrElse Request.Type = ResourceTypes.DataPack) Then
                         Throw New Exception(MSG_NO_CHINESE_RESULT)
                     ElseIf Request.Sources = ResourcePlatforms.CurseForge AndAlso Request.Tag.StartsWithF("/") Then
-                        Throw New Exception("CurseForge 不兼容所选的类型")
+                        Throw New Exception(Lang("Modules.Resource.ResourceSearcher.021"))
                     ElseIf Request.Sources = ResourcePlatforms.Modrinth AndAlso Request.Tag.EndsWithF("/") Then
-                        Throw New Exception("Modrinth 不兼容所选的类型")
+                        Throw New Exception(Lang("Modules.Resource.ResourceSearcher.022"))
                     Else
-                        Throw New Exception("没有搜索结果")
+                        Throw New Exception(Lang("Modules.Resource.ResourceSearcher.023"))
                     End If
                 End If
             ElseIf Errors.Any() Then

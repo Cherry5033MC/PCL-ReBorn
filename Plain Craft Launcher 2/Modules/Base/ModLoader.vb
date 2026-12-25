@@ -1,4 +1,4 @@
-Public Module ModLoader
+﻿Public Module ModLoader
 
     '各类加载器
     ''' <summary>
@@ -17,7 +17,7 @@ Public Module ModLoader
         ''' <summary>
         ''' 加载器的名称。
         ''' </summary>
-        Public Name As String = "未命名任务 " & Uuid & "#"
+        Public Name As String = Lang("Modules.Base.ModLoader.001") & Uuid & "#"
         ''' <summary>
         ''' 用于状态改变检测的同步锁。
         ''' </summary>
@@ -219,9 +219,9 @@ Public Module ModLoader
             If State = LoadState.Finished Then
                 Return
             ElseIf State = LoadState.Canceled Then
-                Throw New OperationCanceledException("加载器执行已中断")
+                Throw New OperationCanceledException(Lang("Modules.Base.ModLoader.005"))
             ElseIf IsNothing([Error]) Then
-                Throw New Exception("未知错误！")
+                Throw New Exception(Lang("Modules.Base.ModLoader.006"))
             Else
                 Throw New Exception([Error].Message, [Error]) '保留调用堆栈，同时不影响信息输出与单元测试
             End If
@@ -242,9 +242,9 @@ Public Module ModLoader
             If State = LoadState.Finished Then
                 Return
             ElseIf State = LoadState.Canceled Then
-                Throw New OperationCanceledException("加载器执行已中断")
+                Throw New OperationCanceledException(Lang("Modules.Base.ModLoader.005"))
             ElseIf IsNothing([Error]) Then
-                Throw New Exception("未知错误！")
+                Throw New Exception(Lang("Modules.Base.ModLoader.006"))
             Else
                 Throw [Error]
             End If
@@ -485,7 +485,7 @@ Public Module ModLoader
                 End Select
             End Get
             Set(value As Double)
-                Throw New Exception("多重加载器不支持设置进度")
+                Throw New Exception(Lang("Modules.Base.ModLoader.019"))
             End Set
         End Property
 
@@ -575,7 +575,7 @@ Public Module ModLoader
                     Cancel()
                 Case LoadState.Failed
                     '完蛋，出错了
-                    Failed(New Exception(Loader.Name & "失败", Loader.Error))
+                    Failed(New Exception(Loader.Name & Lang("Modules.Base.ModLoader.020"), Loader.Error))
             End Select
         End Sub
         ''' <summary>
@@ -625,7 +625,7 @@ Restart:
                             ElseIf TypeOf Loader Is LoaderDownload Then
                                 Loader.Start(If(TypeOf Input Is List(Of NetFile), Input, Nothing), IsForceRestarting)
                             Else
-                                Throw New Exception("未知的加载器类型（" & Loader.GetType.Name & "）")
+                                Throw New Exception(Lang("Modules.Base.ModLoader.023") & Loader.GetType.Name & "）")
                             End If
                         Else
                             Loader.Start(IsForceRestart:=IsForceRestarting)

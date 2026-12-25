@@ -1,4 +1,4 @@
-Public Class PageInstanceLeft
+﻿Public Class PageInstanceLeft
     Implements IRefreshable
 
     ''' <summary>
@@ -58,7 +58,7 @@ Public Class PageInstanceLeft
                 If FrmDownloadModify Is Nothing Then FrmDownloadModify = New PageDownloadModify
                 Return FrmDownloadModify
             Case Else
-                Throw New Exception("未知的版本设置子页面种类：" & ID)
+                Throw New Exception(Lang("Pages.PageInstance.PageInstanceLeft_xaml.001") & ID)
         End Select
     End Function
 
@@ -68,7 +68,7 @@ Public Class PageInstanceLeft
     Public Sub PageChange(ID As FormMain.PageSubType)
         If PageID = ID Then Return
         If Instance IsNot Nothing AndAlso McInstanceLock.IsLocked(Instance) Then
-            Hint("该版本正在被修改，请稍后再切换页面！", HintType.Red)
+            Hint(Lang("Pages.PageInstance.PageInstanceLeft_xaml.002"), HintType.Red)
             Return
         End If
         AniControlEnabled += 1
@@ -110,7 +110,7 @@ Public Class PageInstanceLeft
     End Sub
     Public Sub Refresh(SubType As FormMain.PageSubType)
         If Instance IsNot Nothing AndAlso McInstanceLock.IsLocked(Instance) Then
-            Hint("该版本正在被修改，请稍后再刷新！", HintType.Red)
+            Hint(Lang("Pages.PageInstance.PageInstanceLeft_xaml.003"), HintType.Red)
             Return
         End If
         Select Case SubType
@@ -127,7 +127,7 @@ Public Class PageInstanceLeft
     End Sub
 
     Public Sub Reset(sender As Object, e As EventArgs)
-        If MyMsgBox("是否要初始化该版本的版本独立设置？该操作不可撤销。", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+        If MyMsgBox(Lang("Pages.PageInstance.PageInstanceLeft_xaml.004"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
             If IsNothing(FrmInstanceSetup) Then FrmInstanceSetup = New PageInstanceSetup
             FrmInstanceSetup.Reset()
             ItemSetup.Checked = True

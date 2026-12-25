@@ -1,4 +1,4 @@
-Public Class PageSetupLeft
+﻿Public Class PageSetupLeft
 
     Private IsLoad As Boolean = False
     Private IsPageSwitched As Boolean = False '如果在 Loaded 前切换到其他页面，会导致触发 Loaded 时再次切换一次
@@ -58,7 +58,7 @@ Public Class PageSetupLeft
     ''' <summary>
     ''' 勾选事件改变页面。
     ''' </summary>
-    Private Sub PageCheck(sender As MyListItem, e As EventArgs) Handles ItemLaunch.Check, ItemSystem.Check, ItemUI.Check, ItemLink.Check
+    Private Sub PageCheck(sender As MyListItem, e As EventArgs) Handles ItemLaunch.Check, ItemSystem.Check, ItemUI.Check, ItemLink.Check, ItemLanguage.Check
         '尚未初始化控件属性时，sender.Tag 为 Nothing，会跳过切换，且由于 PageID 默认为 0 而切换到第一个页面
         '若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         If sender.Tag IsNot Nothing Then PageChange(Val(sender.Tag))
@@ -82,8 +82,11 @@ Public Class PageSetupLeft
             Case FormMain.PageSubType.SetupSystem
                 If FrmSetupSystem Is Nothing Then FrmSetupSystem = New PageSetupSystem
                 Return FrmSetupSystem
+            Case FormMain.PageSubType.SetupLanguage
+                If FrmSetupLanguage Is Nothing Then FrmSetupLanguage = New PageSetupLanguage
+                Return FrmSetupLanguage
             Case Else
-                Throw New Exception("未知的设置子页面种类：" & ID)
+                Throw New Exception(Lang("Pages.PageSetup.PageSetupLeft_xaml.001") & ID)
         End Select
     End Function
 
@@ -109,8 +112,11 @@ Public Class PageSetupLeft
                 Case FormMain.PageSubType.SetupSystem
                     If IsNothing(FrmSetupSystem) Then FrmSetupSystem = New PageSetupSystem
                     PageChangeRun(FrmSetupSystem)
+                Case FormMain.PageSubType.SetupLanguage
+                    If IsNothing(FrmSetupLanguage) Then FrmSetupLanguage = New PageSetupLanguage
+                    PageChangeRun(FrmSetupLanguage)
                 Case Else
-                    Throw New Exception("未知的设置子页面种类：" & ID)
+                    Throw New Exception(Lang("Pages.PageSetup.PageSetupLeft_xaml.001") & ID)
             End Select
 
             PageID = ID
@@ -146,28 +152,34 @@ Public Class PageSetupLeft
     Public Sub Reset(sender As Object, e As EventArgs)
         Select Case Val(sender.Tag)
             Case FormMain.PageSubType.SetupLaunch
-                If MyMsgBox("是否要初始化 启动 页面的所有设置？该操作不可撤销。", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+                If MyMsgBox(Lang("Pages.PageSetup.PageSetupLeft_xaml.002"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
                     If IsNothing(FrmSetupLaunch) Then FrmSetupLaunch = New PageSetupLaunch
                     FrmSetupLaunch.Reset()
                     ItemLaunch.Checked = True
                 End If
             Case FormMain.PageSubType.SetupUI
-                If MyMsgBox("是否要初始化 个性化 页面的所有设置？该操作不可撤销。" & vbCrLf & "（背景图片与音乐、主页等外部文件不会被删除）", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+                If MyMsgBox(Lang("Pages.PageSetup.PageSetupLeft_xaml.003") & vbCrLf & Lang("Pages.PageSetup.PageSetupLeft_xaml.004"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
                     If IsNothing(FrmSetupUI) Then FrmSetupUI = New PageSetupUI
                     FrmSetupUI.Reset()
                     ItemUI.Checked = True
                 End If
             Case FormMain.PageSubType.SetupSystem
-                If MyMsgBox("是否要初始化 其他 页面的所有设置？该操作不可撤销。", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+                If MyMsgBox(Lang("Pages.PageSetup.PageSetupLeft_xaml.005"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
                     If IsNothing(FrmSetupSystem) Then FrmSetupSystem = New PageSetupSystem
                     FrmSetupSystem.Reset()
                     ItemSystem.Checked = True
                 End If
             Case FormMain.PageSubType.SetupLink
-                If MyMsgBox("是否要初始化 联机 页面的所有设置？该操作不可撤销。", "初始化确认",, "取消", IsWarn:=True) = 1 Then
+                If MyMsgBox(Lang("Pages.PageSetup.PageSetupLeft_xaml.006"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
                     If IsNothing(FrmSetupLink) Then FrmSetupLink = New PageSetupLink
                     FrmSetupLink.Reset()
                     ItemLink.Checked = True
+                End If
+            Case FormMain.PageSubType.SetupLanguage
+                If MyMsgBox(Lang("Pages.PageSetup.PageSetupLeft_xaml.007"), Lang("Pages.PageInstance.PageInstanceLeft_xaml.005"),, Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
+                    If IsNothing(FrmSetupLanguage) Then FrmSetupLanguage = New PageSetupLanguage
+                    FrmSetupLanguage.Reset()
+                    ItemLanguage.Checked = True
                 End If
         End Select
     End Sub

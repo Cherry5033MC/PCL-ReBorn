@@ -1,4 +1,4 @@
-Public Module LocalResourceLoaders
+﻿Public Module LocalResourceLoaders
 
     '加载 Mod 列表
     Public LocalResourceLoader As New LoaderTask(Of String, List(Of LocalResourceFile))("LocalResourceLoader", AddressOf LocalResourceFileLoad)
@@ -10,13 +10,13 @@ Public Module LocalResourceLoaders
             If PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input) Then
                 Logger.Info($"等待 Mod 更新完成后才能继续加载 Mod 列表：{Loader.Input}")
                 Try
-                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在更新 Mod")
+                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = Lang("Modules.Resource.LocalResourceLoaders.002"))
                     Do Until Not PageInstanceMod.UpdatingInstanceModFolders.Contains(Loader.Input)
                         If Loader.IsCanceled Then Return
                         Thread.Sleep(100)
                     Loop
                 Finally
-                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = "正在加载 Mod 列表")
+                    RunInUiWait(Sub() If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.Load.Text = Lang("Modules.Resource.LocalResourceLoaders.003"))
                 End Try
                 FrmInstanceMod.LoaderRun(LoaderFolderRunType.UpdateOnly)
             End If

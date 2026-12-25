@@ -1,4 +1,4 @@
-Public Class PageLoginMs
+﻿Public Class PageLoginMs
 
     ''' <summary>
     ''' 刷新页面显示的所有信息。
@@ -7,7 +7,7 @@ Public Class PageLoginMs
         Dim IndexBefore = ComboAccounts.SelectedIndex
         '刷新下拉框列表
         ComboAccounts.Items.Clear()
-        ComboAccounts.Items.Add(New MyComboBoxItem With {.Content = "添加新账号"})
+        ComboAccounts.Items.Add(New MyComboBoxItem With {.Content = Lang("Pages.PageLaunch.PageLoginMs_xaml.001")})
         Try
             Dim MsJson As JObject = Settings.Get(Of String)("LoginMsJson").DeserializeJson()
             For Each Account In MsJson
@@ -55,7 +55,7 @@ Public Class PageLoginMs
     ''' </summary>
     Public Shared Function IsVaild(LoginData As McLoginMs) As String
         If LoginData.OAuthRefreshToken = "" Then
-            Return "请在登录账号后再启动游戏！"
+            Return Lang("Pages.PageLaunch.PageLoginMs_xaml.003")
         Else
             Return ""
         End If
@@ -81,7 +81,7 @@ Public Class PageLoginMs
                 ElseIf McLoginMsLoader.State = LoadState.Canceled Then
                     Throw New OperationCanceledException
                 ElseIf McLoginMsLoader.Error Is Nothing Then
-                    Throw New Exception("未知错误！")
+                    Throw New Exception(Lang("Modules.Base.ModLoader.006"))
                 Else
                     Throw New Exception(McLoginMsLoader.Error.Message, McLoginMsLoader.Error)
                 End If
@@ -99,7 +99,7 @@ Public Class PageLoginMs
                 Sub()
                     ComboAccounts.IsEnabled = True
                     BtnLogin.IsEnabled = True
-                    BtnLogin.Text = "登录"
+                    BtnLogin.Text = Lang("Modules.Minecraft.ModLaunch.055")
                 End Sub)
             End Try
         End Sub, "Ms Login")

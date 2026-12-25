@@ -1,4 +1,4 @@
-Imports System.Collections.ObjectModel
+﻿Imports System.Collections.ObjectModel
 Imports System.Windows.Interop
 Imports System.Windows.Threading
 
@@ -179,7 +179,7 @@ EndHint:
         ''' 有多个按钮时，是否给第一个按钮加高亮。
         ''' </summary>
         Public HighLight As Boolean
-        Public Button1 As String = "确定"
+        Public Button1 As String = Lang("FormMain_xaml.044")
         Public Button2 As String = ""
         Public Button3 As String = ""
         Public Button4 As String = ""
@@ -399,6 +399,7 @@ EndHint:
     Public FrmSetupUI As PageSetupUI
     Public FrmSetupSystem As PageSetupSystem
     Public FrmSetupLink As PageSetupLink
+    Public FrmSetupLanguage As PageSetupLanguage
 
     '其他页面声明
     Public FrmOtherLeft As PageOtherLeft
@@ -495,13 +496,13 @@ EndHint:
         ''' </summary>
         Public Sub New(FilePath As String)
             RawPath = FilePath
-            If Not FileUtils.Exists(FilePath) Then Throw New FileNotFoundException("未找到帮助文件：" & FilePath, FilePath)
+            If Not FileUtils.Exists(FilePath) Then Throw New FileNotFoundException(Lang("Modules.ModMain.012") & FilePath, FilePath)
             Dim JsonData As JObject = ArgumentReplace(FileUtils.ReadAsString(FilePath), AddressOf StringUtils.XmlEscape).DeserializeJson()
             '加载常规信息
             If JsonData("Title") IsNot Nothing Then
                 Title = JsonData("Title")
             Else
-                Throw New ArgumentException("未找到 Title 项")
+                Throw New ArgumentException(Lang("Modules.ModMain.013"))
             End If
             Desc = If(JsonData("Description"), "")
             Search = If(JsonData("Keywords"), "")
@@ -524,7 +525,7 @@ EndHint:
                     XamlContent = FileUtils.ReadAsString(XamlAddress)
                     IsEvent = False
                 Else
-                    Throw New FileNotFoundException("未找到帮助条目 .json 对应的 .xaml 文件（" & XamlAddress & "）")
+                    Throw New FileNotFoundException(Lang("Modules.ModMain.014") & XamlAddress & "）")
                 End If
             End If
         End Sub
@@ -636,7 +637,7 @@ NextFile:
                 Next
 
                 '回设
-                If Not Dict.Any() Then Throw New Exception("未找到可用的帮助；若不需要帮助页面，可以在 设置 → 个性化 → 功能隐藏 中将其隐藏")
+                If Not Dict.Any() Then Throw New Exception(Lang("Modules.ModMain.022"))
                 If Loader.IsCanceled Then Return
                 Loader.Output = Dict
 
@@ -650,7 +651,7 @@ NextFile:
     ''' 尝试解压内置帮助文件。
     ''' </summary>
     Public Sub HelpTryExtract()
-        If Settings.Get(Of Integer)("SystemHelpVersion") <> VersionCode OrElse Not FileUtils.Exists(PathTemp & "Help\启动器\备份设置.xaml") Then
+        If Settings.Get(Of Integer)("SystemHelpVersion") <> VersionCode OrElse Not FileUtils.Exists(PathTemp & Lang("Modules.ModMain.024")) Then
             DirectoryUtils.Delete(PathTemp & "Help")
             ExtractResources(PathTemp & "Cache\Help.zip", "Help")
             FileUtils.ExtractToDirectory(PathTemp & "Cache\Help.zip", PathTemp & "Help")
@@ -769,13 +770,13 @@ NextFile:
                 GiveUpDistance = 0
                 Select Case RandomInteger(0, 3)
                     Case 0
-                        Hint("放弃吧！只需要点一下右下角的小白旗……", HintType.Red)
+                        Hint(Lang("Modules.ModMain.027"), HintType.Red)
                     Case 1
-                        Hint("看到右下角的那面小白旗了吗？", HintType.Red)
+                        Hint(Lang("Modules.ModMain.028"), HintType.Red)
                     Case 2
-                        Hint("这里建议点一下右下角的小白旗投降呢.jpg", HintType.Red)
+                        Hint(Lang("Modules.ModMain.029"), HintType.Red)
                     Case 3
-                        Hint("右下角的小白旗永远等着你……", HintType.Red)
+                        Hint(Lang("Modules.ModMain.030"), HintType.Red)
                 End Select
             End If
 
@@ -886,11 +887,11 @@ NextFile:
             Text = Text.Replace("{uuid}", Replacer(McLoginLoader.Output.Uuid?.Lower))
             Select Case McLoginLoader.Input.Type
                 Case McLoginType.Legacy
-                    Text = Text.Replace("{login}", Replacer("离线"))
+                    Text = Text.Replace("{login}", Replacer(Lang("Modules.ModMain.036")))
                 Case McLoginType.Ms
-                    Text = Text.Replace("{login}", Replacer("正版"))
+                    Text = Text.Replace("{login}", Replacer(Lang("Modules.ModMain.037")))
                 Case McLoginType.Nide
-                    Text = Text.Replace("{login}", Replacer("统一通行证"))
+                    Text = Text.Replace("{login}", Replacer(Lang("Modules.ModMain.038")))
                 Case McLoginType.Auth
                     Text = Text.Replace("{login}", Replacer("Authlib-Injector"))
             End Select
@@ -972,7 +973,7 @@ NextFile:
     Public Sub Feedback(Optional ShowMsgbox As Boolean = True, Optional ForceOpenLog As Boolean = False)
         On Error Resume Next
         FeedbackInfo()
-        If ForceOpenLog OrElse (ShowMsgbox AndAlso MyMsgBox("若你在汇报一个 Bug，请点击 打开文件夹 按钮，并上传 Log(1~5).txt 中包含错误信息的文件。" & vbCrLf & "游戏崩溃一般与启动器无关，请不要因为游戏崩溃而提交反馈。", "反馈提交提醒", "打开文件夹", "不需要") = 1) Then
+        If ForceOpenLog OrElse (ShowMsgbox AndAlso MyMsgBox(Lang("Modules.ModMain.044") & vbCrLf & Lang("Modules.ModMain.045"), Lang("Modules.ModMain.046"), Lang("Modules.ModMain.047"), Lang("Modules.ModMain.048")) = 1) Then
             OpenExplorer(Paths.Base & "PCL\Log1.txt")
         End If
         OpenWebsite("https://github.com/Meloong-Git/PCL/issues/")
@@ -986,8 +987,8 @@ NextFile:
             "操作系统：" & My.Computer.Info.OSFullName & vbCrLf &
             "剩余内存：" & Int(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024) & " M / " & Int(My.Computer.Info.TotalPhysicalMemory / 1024 / 1024) & " M" & vbCrLf &
             "DPI：" & DPI & "（" & Math.Round(DPI / 96, 2) * 100 & "%）" & vbCrLf &
-            "MC 文件夹：" & If(McFolderSelected, "Nothing") & vbCrLf &
-            "文件位置：" & Paths.Base)
+            Lang("Modules.ModMain.052") & If(McFolderSelected, "Nothing") & vbCrLf &
+            Lang("Modules.ModMain.053") & Paths.Base)
     End Sub
 
     '遥测

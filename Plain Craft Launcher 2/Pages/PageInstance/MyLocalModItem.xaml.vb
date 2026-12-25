@@ -1,4 +1,4 @@
-Imports System.Windows.Forms
+﻿Imports System.Windows.Forms
 
 Public Class MyLocalModItem
 
@@ -465,7 +465,7 @@ Public Class MyLocalModItem
         If CurseForgeUrl Is Nothing OrElse ModrinthUrl Is Nothing Then
             OpenWebsite(Entry.ChangelogUrls.First)
         Else
-            Select Case MyMsgBox("要在哪个网站上查看更新日志？", "查看更新日志", "Modrinth", "CurseForge", "取消")
+            Select Case MyMsgBox(Lang("Pages.PageInstance.MyLocalModItem_xaml.006"), Lang("Pages.PageInstance.MyLocalModItem_xaml.007"), "Modrinth", "CurseForge", Lang("FormMain_xaml.045"))
                 Case 1
                     OpenWebsite(ModrinthUrl)
                 Case 2
@@ -476,7 +476,7 @@ Public Class MyLocalModItem
 
     '触发更新
     Private Sub BtnUpdate_Click(sender As Object, e As EventArgs) Handles BtnUpdate.Click
-        Select Case MyMsgBox($"是否要更新 {Entry.Display}？{vbCrLf}{vbCrLf}{GetUpdateCompareDescription()}", "Mod 更新确认", "更新", "查看更新日志", "取消")
+        Select Case MyMsgBox($"是否要更新 {Entry.Display}？{vbCrLf}{vbCrLf}{GetUpdateCompareDescription()}", Lang("Pages.PageInstance.MyLocalModItem_xaml.009"), Lang("Modules.ModSecret.008"), Lang("Pages.PageInstance.MyLocalModItem_xaml.007"), Lang("FormMain_xaml.045"))
             Case 1 '更新
                 FrmInstanceMod.UpdateMods({Entry})
             Case 2 '查看更新日志

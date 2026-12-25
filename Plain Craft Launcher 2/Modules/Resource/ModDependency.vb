@@ -1,4 +1,4 @@
-''' <summary>
+﻿''' <summary>
 ''' Mod 前置（依赖项）的自动补全。
 ''' 基于 Modrinth 与 CurseForge 提供的前置信息，找出目标版本缺失的前置，并为它们选择合适的版本。
 ''' </summary>
@@ -41,7 +41,7 @@ Public Module ModDependency
         End Sub
 
         Public Overrides Function ToString() As String
-            Dim Result As String = If(Project?.TranslatedName, "未知前置")
+            Dim Result As String = If(Project?.TranslatedName, Lang("Modules.Resource.ModDependency.004"))
             Dim DisplayVersion As String = If(Version?.Version, Version?.Display)
             If Not String.IsNullOrEmpty(DisplayVersion) Then Result &= " " & DisplayVersion
             Return Result
@@ -168,9 +168,9 @@ Public Module ModDependency
         Next
         If Items.Count > 10 Then Text.AppendLine($"  · 以及另外 {Items.Count - 10} 个前置")
         Text.AppendLine()
-        Text.Append("注意：").Append(SafetyNotice)
+        Text.Append(Lang("Modules.Resource.ModDependency.014")).Append(SafetyNotice)
         '可能在后台线程调用，需要确保弹窗在 UI 线程弹出
-        Return RunInUiWait(Function() MyMsgBox(Text.ToString, "补全 Mod 前置", "一并下载前置", "跳过前置")) = 1
+        Return RunInUiWait(Function() MyMsgBox(Text.ToString, Lang("Modules.Resource.ModDependency.015"), Lang("Modules.Resource.ModDependency.016"), Lang("Modules.Resource.ModDependency.017"))) = 1
     End Function
 
     ''' <summary>
@@ -276,7 +276,7 @@ Public Module ModDependency
             If File Is Nothing OrElse Not File.DownloadAvailable Then Continue For
             '游戏版本：允许缺少版本信息或标记为未知版本的情况
             If File.GameVersions IsNot Nothing AndAlso File.GameVersions.Any() AndAlso
-               Not File.GameVersions.Contains(GameVersion) AndAlso Not File.GameVersions.Contains("未知版本") Then Continue For
+               Not File.GameVersions.Contains(GameVersion) AndAlso Not File.GameVersions.Contains(Lang("FormMain_xaml.102")) Then Continue For
             'Mod 加载器
             If File.ModLoaders <> ModLoaders.None AndAlso Loaders <> ModLoaders.None AndAlso
                Not File.ModLoaders.Flags.Intersect(Loaders.Flags).Any() Then Continue For

@@ -1,4 +1,4 @@
-''' <summary>
+﻿''' <summary>
 ''' 社区资源的单个可下载版本。
 ''' </summary>
 Public Class ResourceVersion
@@ -56,11 +56,11 @@ Public Class ResourceVersion
         Get
             Select Case ReleaseType
                 Case ReleaseTypes.Release
-                    Return "正式版"
+                    Return Lang("Modules.Base.ModBase.001")
                 Case ReleaseTypes.Beta
-                    Return If(ModeDebug, "Beta 版", "测试版")
+                    Return If(ModeDebug, Lang("Modules.Resource.ResourceVersion.001"), Lang("Modules.Resource.ResourceVersion.002"))
                 Case Else
-                    Return If(ModeDebug, "Alpha 版", "早期测试版")
+                    Return If(ModeDebug, Lang("Modules.Resource.ResourceVersion.003"), Lang("Modules.Resource.ResourceVersion.004"))
             End Select
         End Get
     End Property
@@ -156,7 +156,7 @@ Public Class ResourceVersion
                 Dim RawVersions As List(Of String) = Data("gameVersions").Select(Function(t) t.ToString.Trim.Lower).ToList
                 .GameVersions = RawVersions.
                         Where(Function(v) McVersion.IsStandardFormat(v)).
-                        Select(Function(v) v.Replace("-snapshot", " 预览版")).
+                        Select(Function(v) v.Replace("-snapshot", Lang("Modules.Resource.ResourceVersion.005"))).
                         Distinct.ToList
                 If .GameVersions.IsSingle Then
                     .GameVersions = .GameVersions.ToList
@@ -164,7 +164,7 @@ Public Class ResourceVersion
                     .GameVersions = .GameVersions.SortByComparison(AddressOf McUtils.CompareVersionGE).ToList
                     If .ResourceType = ResourceTypes.ModPack Then .GameVersions = { .GameVersions(0)}.ToList '整合包理应只 “支持” 一个版本
                 Else
-                    .GameVersions = New List(Of String) From {"未知版本"}
+                    .GameVersions = New List(Of String) From {Lang("FormMain_xaml.102")}
                 End If
                 'ModLoaders
                 .ModLoaders = ModLoaders.None
@@ -213,7 +213,7 @@ Public Class ResourceVersion
                 'GameVersions
                 Dim RawVersions As List(Of String) = Data("game_versions").Select(Function(t) t.ToString.Trim.Lower).ToList
                 .GameVersions = RawVersions.Where(Function(v) v.Contains(".")).
-                                               Select(Function(v) If(v.Contains("-"), v.BeforeFirst("-") & " 预览版", If(v.StartsWithF("b1."), "远古版本", v))).
+                                               Select(Function(v) If(v.Contains("-"), v.BeforeFirst("-") & Lang("Modules.Resource.ResourceVersion.005"), If(v.StartsWithF("b1."), Lang("Modules.Minecraft.ModMinecraft.058"), v))).
                                                Distinct.ToList
                 If .GameVersions.IsSingle Then
                     '无需处理
@@ -223,7 +223,7 @@ Public Class ResourceVersion
                 ElseIf RawVersions.Any(Function(v) v.RegexCheck("[0-9]{2}w[0-9]{2}[a-z]")) Then
                     .GameVersions = RawVersions.Where(Function(v) v.RegexCheck("[0-9]{2}w[0-9]{2}[a-z]")).ToList
                 Else
-                    .GameVersions = New List(Of String) From {"未知版本"}
+                    .GameVersions = New List(Of String) From {Lang("FormMain_xaml.102")}
                 End If
 #End Region
             End If
@@ -259,7 +259,7 @@ Public Class ResourceVersion
                         Logger.Info($"返回的原始内容如下：{vbCrLf}{ResultJson}")
                     Else
                         Logger.Info($"CurseForge 返回的资源版本列表存在缺失，返回的原始内容如下：{vbCrLf}{ResultJson}")
-                        Throw New Exception("CurseForge 返回的资源版本列表存在缺失")
+                        Throw New Exception(Lang("Modules.Resource.ResourceVersion.010"))
                     End If
                 Next
             Else 'Modrinth
@@ -375,7 +375,7 @@ Public Class ResourceVersion
 
                 '另存为按钮
                 If SaveAsButtonHandler IsNot Nothing Then
-                    Dim BtnSave As New MyIconButton With {.Logo = Logo.IconButtonSave, .ToolTip = "另存为"}
+                    Dim BtnSave As New MyIconButton With {.Logo = Logo.IconButtonSave, .ToolTip = Lang("Modules.Resource.ResourceVersion.017")}
                     AddHandler BtnSave.Click, SaveAsButtonHandler
                     .Buttons = {BtnSave}
                 End If

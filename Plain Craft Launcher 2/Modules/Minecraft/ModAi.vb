@@ -1,4 +1,4 @@
-''' <summary>
+﻿''' <summary>
 ''' AI 崩溃日志分析。
 ''' 把崩溃日志与提示词发送到 OpenAI 兼容的 Chat Completions 接口，并把结果展示给用户。
 ''' 使用的接口地址、密钥与模型可以在 设置 → 其他 → AI 日志分析 中选择：
@@ -43,36 +43,36 @@ Public Module ModAi
         Try
             '检查配置
             If AiApiBaseUrlNow.Length = 0 Then
-                ShowTip("尚未配置 AI 接口地址，无法进行 AI 分析。" & vbCrLf & vbCrLf &
-                        "请打开 设置 → 其他 → AI 日志分析，选择「自定义密钥」并填写接口地址" & vbCrLf &
-                        "（例如 https://api.openai.com/v1），保存后即可使用。", True)
+                ShowTip(Lang("Modules.Minecraft.ModAi.013") & vbCrLf & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.014") & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.015"), True)
                 Return
             End If
             If AiApiKeyNow.Length = 0 Then
-                ShowTip("尚未配置 AI 密钥，无法进行 AI 分析。" & vbCrLf & vbCrLf &
-                        "请打开 设置 → 其他 → AI 日志分析，选择「自定义密钥」并填写 API Key" & vbCrLf &
-                        "（形如 sk-xxxx），保存后即可使用。", True)
+                ShowTip(Lang("Modules.Minecraft.ModAi.016") & vbCrLf & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.017") & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.018"), True)
                 Return
             End If
             If AiModelNow.Length = 0 Then
-                ShowTip("尚未选择 AI 模型，无法进行 AI 分析。" & vbCrLf & vbCrLf &
-                        "请打开 设置 → 其他 → AI 日志分析，填写接口地址与 API Key 后，" & vbCrLf &
-                        "在「模型」下拉框中选择一个模型。", True)
+                ShowTip(Lang("Modules.Minecraft.ModAi.019") & vbCrLf & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.020") & vbCrLf &
+                        Lang("Modules.Minecraft.ModAi.021"), True)
                 Return
             End If
             If String.IsNullOrWhiteSpace(LogText) Then
-                ShowTip("没有找到可用于分析的日志内容，无法进行 AI 分析。", True)
+                ShowTip(Lang("Modules.Minecraft.ModAi.022"), True)
                 Return
             End If
 
             '开始请求
-            Hint("正在请求 AI 分析日志，请稍候……", HintType.Blue)
+            Hint(Lang("Modules.Minecraft.ModAi.023"), HintType.Blue)
             Dim IsFinished As Integer = 0
             '等待较久时补一条提示，避免用户以为没有反应
             RunInThread(
             Sub()
                 Thread.Sleep(25000)
-                If IsFinished = 0 Then Hint("AI 仍在分析中，日志较长时耗时会明显增加……", HintType.Blue)
+                If IsFinished = 0 Then Hint(Lang("Modules.Minecraft.ModAi.024"), HintType.Blue)
             End Sub)
             RunInThread(
             Sub()
@@ -93,7 +93,7 @@ Public Module ModAi
             End Sub)
         Catch ex As Exception
             Logger.Error(ex, "启动 AI 日志分析失败")
-            ShowTip("启动 AI 分析时出现意外错误：" & vbCrLf & vbCrLf & ex.Message, True)
+            ShowTip(Lang("Modules.Minecraft.ModAi.027") & vbCrLf & vbCrLf & ex.Message, True)
         End Try
     End Sub
 
@@ -108,7 +108,7 @@ Public Module ModAi
     ''' <param name="ApiKey">接口密钥。</param>
     ''' <param name="Timeout">请求超时时间，单位为毫秒。</param>
     Public Function FetchModelList(ApiBaseUrl As String, ApiKey As String, Optional Timeout As Integer = 20000) As List(Of String)
-        If String.IsNullOrWhiteSpace(ApiBaseUrl) Then Throw New Exception("尚未填写接口地址。")
+        If String.IsNullOrWhiteSpace(ApiBaseUrl) Then Throw New Exception(Lang("Modules.Minecraft.ModAi.029"))
         Dim Url As String = ApiBaseUrl.Trim().TrimEnd("/"c) & "/models"
         Logger.Info($"正在获取 AI 模型列表：{Url}")
         Dim Headers As String(,) = {{"Authorization", "Bearer " & If(ApiKey, "").Trim()}}
@@ -124,7 +124,7 @@ Public Module ModAi
         ElseIf Token("models") IsNot Nothing Then
             Items = Token("models").Children()
         Else
-            Throw New Exception("接口返回的模型列表格式无法识别：" & vbCrLf & ClipText(Raw, 500))
+            Throw New Exception(Lang("Modules.Minecraft.ModAi.031") & vbCrLf & ClipText(Raw, 500))
         End If
         Dim Result As New List(Of String)
         For Each Item As JToken In Items
@@ -140,7 +140,7 @@ Public Module ModAi
             ModelId = ModelId.Trim()
             If Not Result.Contains(ModelId) Then Result.Add(ModelId)
         Next
-        If Not Result.Any() Then Throw New Exception("接口没有返回任何可用模型，请检查密钥是否有调用权限。")
+        If Not Result.Any() Then Throw New Exception(Lang("Modules.Minecraft.ModAi.032"))
         Result.Sort()
         Logger.Info($"获取到 {Result.Count} 个可用模型：{Result.Join("，")}")
         Return Result
@@ -182,22 +182,22 @@ Public Module ModAi
         Dim Json As JObject = JObject.Parse(Raw)
         Dim Choices As JToken = Json("choices")
         If Choices Is Nothing OrElse Not Choices.HasValues Then
-            Throw New Exception("接口返回的内容中没有 choices 字段：" & vbCrLf & ClipText(Raw, 800))
+            Throw New Exception(Lang("Modules.Minecraft.ModAi.035") & vbCrLf & ClipText(Raw, 800))
         End If
         Dim Choice As JToken = Choices.Children().FirstOrDefault()
         If Choice Is Nothing OrElse Choice.Type = JTokenType.Null Then
-            Throw New Exception("接口返回的 choices 为空：" & vbCrLf & ClipText(Raw, 800))
+            Throw New Exception(Lang("Modules.Minecraft.ModAi.036") & vbCrLf & ClipText(Raw, 800))
         End If
         Dim MessageNode As JToken = Choice("message")
         If MessageNode Is Nothing Then
-            Throw New Exception("接口返回的内容中没有 message 字段：" & vbCrLf & ClipText(Raw, 800))
+            Throw New Exception(Lang("Modules.Minecraft.ModAi.037") & vbCrLf & ClipText(Raw, 800))
         End If
         Dim ContentNode As JToken = MessageNode("content")
         If ContentNode Is Nothing Then
-            Throw New Exception("接口返回的内容中没有 message.content 字段：" & vbCrLf & ClipText(Raw, 800))
+            Throw New Exception(Lang("Modules.Minecraft.ModAi.038") & vbCrLf & ClipText(Raw, 800))
         End If
         Dim Answer As String = ContentNode.ToString()
-        If String.IsNullOrWhiteSpace(Answer) Then Throw New Exception("接口返回的分析结果为空，请稍后重试。")
+        If String.IsNullOrWhiteSpace(Answer) Then Throw New Exception(Lang("Modules.Minecraft.ModAi.039"))
         Return Answer
     End Function
 
@@ -208,18 +208,18 @@ Public Module ModAi
         Dim Sb As New StringBuilder
 
         '游戏环境
-        Sb.AppendLine("【游戏环境】")
-        Sb.AppendLine("启动器：PCL ReBorn " & VersionFullTag)
-        Sb.AppendLine("操作系统：" & Environment.OSVersion.ToString() & If(Environment.Is64BitOperatingSystem, "（64 位）", "（32 位）"))
+        Sb.AppendLine(Lang("Modules.Minecraft.ModAi.040"))
+        Sb.AppendLine(Lang("Modules.Minecraft.ModAi.041") & VersionFullTag)
+        Sb.AppendLine(Lang("Modules.ModMain.050") & Environment.OSVersion.ToString() & If(Environment.Is64BitOperatingSystem, Lang("Modules.Minecraft.ModAi.042"), Lang("Modules.Minecraft.ModAi.043")))
         If Instance IsNot Nothing Then
             Try
-                Sb.AppendLine("版本名称：" & Instance.Name)
+                Sb.AppendLine(Lang("Modules.Minecraft.ModAi.044") & Instance.Name)
             Catch ex As Exception
                 Logger.Warn(ex, "获取版本名称失败")
             End Try
             Try
                 Dim DisplayName As String = Instance.VersionDisplayName()
-                If Not String.IsNullOrWhiteSpace(DisplayName) Then Sb.AppendLine("版本类型：" & DisplayName)
+                If Not String.IsNullOrWhiteSpace(DisplayName) Then Sb.AppendLine(Lang("Modules.Minecraft.ModAi.046") & DisplayName)
             Catch ex As Exception
                 Logger.Warn(ex, "获取版本显示名称失败")
             End Try
@@ -231,7 +231,7 @@ Public Module ModAi
                 Next
                 If Mods.Any() Then
                     Mods.Sort()
-                    Sb.AppendLine("已安装模组（" & Mods.Count & " 个）：" & Mods.Join("、"))
+                    Sb.AppendLine(Lang("Modules.Minecraft.ModAi.048") & Mods.Count & Lang("Modules.Minecraft.ModAi.049") & Mods.Join("、"))
                 End If
             Catch ex As Exception
                 Logger.Warn(ex, "获取模组列表失败")
@@ -242,13 +242,13 @@ Public Module ModAi
         Dim CleanResult As String = CleanValue(AnalyzeResult)
         If Not String.IsNullOrWhiteSpace(CleanResult) Then
             Sb.AppendLine()
-            Sb.AppendLine("【启动器自动分析出的初步结论（仅供参考，可能有误）】")
+            Sb.AppendLine(Lang("Modules.Minecraft.ModAi.051"))
             Sb.AppendLine(CleanResult)
         End If
 
         '日志正文
         Sb.AppendLine()
-        Sb.AppendLine("【崩溃日志】")
+        Sb.AppendLine(Lang("Modules.Minecraft.ModAi.052"))
         Sb.AppendLine(BuildLogPart(LogText))
         Return Sb.ToString()
     End Function
@@ -260,7 +260,7 @@ Public Module ModAi
         Dim Text As String = LogText.Replace(vbCrLf, vbLf)
         If Text.Length <= MaxLogLength Then Return Text
         Dim Removed As Integer = Text.Length - MaxLogLength
-        Return "（日志过长，已省略前 " & Removed & " 个字符）" & vbLf & Text.Substring(Removed)
+        Return Lang("Modules.Minecraft.ModAi.053") & Removed & Lang("Modules.Minecraft.ModAi.054") & vbLf & Text.Substring(Removed)
     End Function
 
     ''' <summary>
@@ -282,7 +282,7 @@ Public Module ModAi
     ''' 在 UI 线程弹出提示窗。
     ''' </summary>
     Private Sub ShowTip(Message As String, IsWarn As Boolean)
-        RunInUi(Sub() MyMsgBox(Message, "AI 日志分析", IsWarn:=IsWarn))
+        RunInUi(Sub() MyMsgBox(Message, Lang("Modules.ModSecret.001"), IsWarn:=IsWarn))
     End Sub
 
     ''' <summary>
@@ -303,11 +303,11 @@ Public Module ModAi
         End Try
 
         Dim Caption As String = Text
-        If SavedPath IsNot Nothing Then Caption &= vbCrLf & vbCrLf & "（分析结果已保存到 " & SavedPath & "）"
+        If SavedPath IsNot Nothing Then Caption &= vbCrLf & vbCrLf & Lang("Modules.Minecraft.ModAi.058") & SavedPath & "）"
 
         RunInUi(
         Sub()
-            MyMsgBox(Caption, "AI 分析结果", "确定", "复制结果", "打开结果文件",
+            MyMsgBox(Caption, Lang("Modules.Minecraft.ModAi.059"), Lang("FormMain_xaml.044"), Lang("Modules.Minecraft.ModAi.060"), Lang("Modules.Minecraft.ModAi.061"),
                      Button2Action:=Sub() ClipboardSet(Text),
                      Button3Action:=Sub() OpenAiResultFile(SavedPath))
         End Sub)
@@ -319,7 +319,7 @@ Public Module ModAi
     Private Sub OpenAiResultFile(FilePath As String)
         Try
             If FilePath Is Nothing OrElse Not FileUtils.Exists(FilePath) Then
-                Hint("结果文件不存在，可能已被清理", HintType.Red)
+                Hint(Lang("Modules.Minecraft.ModAi.062"), HintType.Red)
                 Return
             End If
             OpenExplorer(FilePath)
@@ -337,25 +337,25 @@ Public Module ModAi
             Dim Code As Integer = CInt(CType(Failure, HttpRequestCodeException).StatusCode)
             Select Case Code
                 Case 400
-                    Message = "接口认为请求参数有误（HTTP 400）。" & vbCrLf &
-                              "常见原因：模型名不存在（可在 设置 → 其他 → AI 日志分析 中重新选择模型），或日志太长超出了该模型的上下文长度。" & vbCrLf & vbCrLf & Message
+                    Message = Lang("Modules.Minecraft.ModAi.064") & vbCrLf &
+                              Lang("Modules.Minecraft.ModAi.065") & vbCrLf & vbCrLf & Message
                 Case 401, 403
-                    Message = "接口拒绝了这次请求（HTTP " & Code & "）。" & vbCrLf &
-                              "常见原因：API Key 无效、已过期，或该密钥没有调用此模型的权限。" & vbCrLf & vbCrLf & Message
+                    Message = Lang("Modules.Minecraft.ModAi.066") & Code & "）。" & vbCrLf &
+                              Lang("Modules.Minecraft.ModAi.067") & vbCrLf & vbCrLf & Message
                 Case 404
-                    Message = "接口地址不存在（HTTP 404）。" & vbCrLf &
-                              "请检查 设置 → 其他 → AI 日志分析 中的接口地址，一般需要以 /v1 结尾，程序会自动拼上 /chat/completions。" & vbCrLf & vbCrLf & Message
+                    Message = Lang("Modules.Minecraft.ModAi.068") & vbCrLf &
+                              Lang("Modules.Minecraft.ModAi.069") & vbCrLf & vbCrLf & Message
                 Case 429
-                    Message = "请求过于频繁或额度不足（HTTP 429），请稍后再试，或检查账户余额。" & vbCrLf & vbCrLf & Message
+                    Message = Lang("Modules.Minecraft.ModAi.070") & vbCrLf & vbCrLf & Message
                 Case Else
-                    Message = "接口返回错误（HTTP " & Code & "）：" & vbCrLf & vbCrLf & Message
+                    Message = Lang("Modules.Minecraft.ModAi.071") & Code & "）：" & vbCrLf & vbCrLf & Message
             End Select
         ElseIf TypeOf Failure Is WebException Then
-            Message = "网络请求失败，请检查网络连接、代理设置，或更换接口地址后重试。" & vbCrLf & vbCrLf & Message
+            Message = Lang("Modules.Minecraft.ModAi.072") & vbCrLf & vbCrLf & Message
         ElseIf TypeOf Failure Is FormatException Then
-            Message = "接口返回的内容不是有效的 JSON，可能是地址填写有误，或中间被代理拦截。" & vbCrLf & vbCrLf & Message
+            Message = Lang("Modules.Minecraft.ModAi.073") & vbCrLf & vbCrLf & Message
         End If
-        RunInUi(Sub() MyMsgBox("AI 分析失败。" & vbCrLf & vbCrLf & Message, "AI 日志分析", IsWarn:=True))
+        RunInUi(Sub() MyMsgBox(Lang("Modules.Minecraft.ModAi.074") & vbCrLf & vbCrLf & Message, Lang("Modules.ModSecret.001"), IsWarn:=True))
     End Sub
 
     ''' <summary>

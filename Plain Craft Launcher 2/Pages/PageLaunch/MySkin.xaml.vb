@@ -1,4 +1,4 @@
-Public Class MySkin
+﻿Public Class MySkin
 
     '事件
     Public Event Click(sender As Object, e As MouseButtonEventArgs)
@@ -11,7 +11,7 @@ Public Class MySkin
         End Get
         Set(value As String)
             _Address = value
-            ToolTip = If(_Address = "", "加载中", "点击更换皮肤（右键查看更多选项）")
+            ToolTip = If(_Address = "", Lang("Controls.MyLoading_xaml.003"), Lang("Pages.PageLaunch.MySkin_xaml.001"))
         End Set
     End Property
     Public Loader As LoaderTask(Of (String, String), String)
@@ -47,12 +47,12 @@ Public Class MySkin
     Public Shared Sub Save(Loader As LoaderTask(Of (String, String), String))
         Dim Address = Loader.Output
         If Not Loader.State = LoadState.Finished Then
-            Hint("皮肤正在获取中，请稍候！", HintType.Red)
+            Hint(Lang("Pages.PageLaunch.MySkin_xaml.002"), HintType.Red)
             If Not Loader.State = LoadState.Loading Then Loader.Start()
             Return
         End If
         Try
-            Dim FileAddress As String = Dialogs.SaveFile("选取保存皮肤的位置", PathUtils.GetLastPart(Address), filter:={("png", "皮肤图片文件")})
+            Dim FileAddress As String = Dialogs.SaveFile(Lang("Pages.PageLaunch.MySkin_xaml.003"), PathUtils.GetLastPart(Address), filter:={("png", Lang("Pages.PageLaunch.MySkin_xaml.004"))})
             If FileAddress Is Nothing Then Return
             If FileAddress.Contains("\") Then
                 FileUtils.Delete(FileAddress)
@@ -62,7 +62,7 @@ Public Class MySkin
                 Else
                     FileUtils.Copy(Address, FileAddress)
                 End If
-                Hint("皮肤保存成功！", HintType.Green)
+                Hint(Lang("Pages.PageLaunch.MySkin_xaml.005"), HintType.Green)
             End If
         Catch ex As Exception
             Logger.Error(ex, "保存皮肤失败", LogBehavior.Toast)
@@ -79,8 +79,8 @@ Public Class MySkin
         Try
             '检查文件存在
             Address = Loader.Output
-            If String.IsNullOrEmpty(Address) Then Throw New Exception("皮肤加载器 " & Loader.Name & " 没有输出")
-            If Not Address.StartsWithF(PathImage) AndAlso Not FileUtils.Exists(Address) Then Throw New FileNotFoundException("皮肤文件未找到", Address)
+            If String.IsNullOrEmpty(Address) Then Throw New Exception(Lang("Pages.PageLaunch.MySkin_xaml.007") & Loader.Name & Lang("Pages.PageLaunch.MySkin_xaml.008"))
+            If Not Address.StartsWithF(PathImage) AndAlso Not FileUtils.Exists(Address) Then Throw New FileNotFoundException(Lang("Pages.PageLaunch.MySkin_xaml.009"), Address)
             '加载
             Dim Image As MyBitmap
             Try
@@ -95,7 +95,7 @@ Public Class MySkin
             Dim Scale As Integer = Image.Pic.Width / 64
             If Image.Pic.Width < 32 OrElse Image.Pic.Height < 32 Then
                 ImgFore.Source = Nothing : ImgBack.Source = Nothing
-                Throw New Exception("图片大小不足，长为 " & Image.Pic.Height & "，宽为 " & Image.Pic.Width)
+                Throw New Exception(Lang("Pages.PageLaunch.MySkin_xaml.011") & Image.Pic.Height & Lang("Pages.PageLaunch.MySkin_xaml.012") & Image.Pic.Width)
             End If
             '头发层（附加层）
             If Image.Pic.Width >= 64 AndAlso Image.Pic.Height >= 32 Then
@@ -144,12 +144,12 @@ Public Class MySkin
         Next
         If FrmLaunchLeft IsNot Nothing AndAlso HasLoaderRunning Then
             '由于取消不是实时的，暂时不会释放文件，会导致删除报错，故只能取消执行
-            Hint("有正在获取中的皮肤，请稍后再试！", HintType.Blue)
+            Hint(Lang("Pages.PageLaunch.MySkin_xaml.015"), HintType.Blue)
         Else
             RunInThread(
             Sub()
                 Try
-                    Hint("正在刷新皮肤……")
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.016"))
                     '清空缓存
                     Logger.Info("正在清空皮肤缓存")
                     If DirectoryUtils.Exists(PathTemp & "Cache\Skin") Then DirectoryUtils.Delete(PathTemp & "Cache\Skin")
@@ -162,7 +162,7 @@ Public Class MySkin
                     For Each SkinLoader In If(sender IsNot Nothing, {sender}, {PageLaunchLeft.SkinLegacy, PageLaunchLeft.SkinMs})
                         SkinLoader.WaitForExit(IsForceRestart:=True)
                     Next
-                    Hint("已刷新皮肤！", HintType.Green)
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.018"), HintType.Green)
                 Catch ex As Exception
                     Logger.Error(ex, "刷新皮肤缓存失败", LogBehavior.Alert)
                 End Try
@@ -185,7 +185,7 @@ Public Class MySkin
                     SkinLoader.WaitForExit(IsForceRestart:=True)
                 Next
                 '完成提示
-                Hint("更改皮肤成功！", HintType.Green)
+                Hint(Lang("Pages.PageLaunch.MySkin_xaml.021"), HintType.Green)
             Catch ex As Exception
                 Logger.Error(ex, "更改正版皮肤后刷新皮肤失败")
             End Try
@@ -209,14 +209,14 @@ Public Class MySkin
     Public Sub BtnSkinCape_Click() Handles BtnSkinCape.Click
         '检查条件，获取新披风
         If IsChanging Then
-            Hint("正在更改披风中，请稍候！")
+            Hint(Lang("Pages.PageLaunch.MySkin_xaml.023"))
             Return
         End If
         If McLoginMsLoader.State = LoadState.Failed Then
-            Hint("登录失败，无法更改披风！", HintType.Red)
+            Hint(Lang("Pages.PageLaunch.MySkin_xaml.024"), HintType.Red)
             Return
         End If
-        If McLoginMsLoader.State <> LoadState.Finished Then Hint("正在获取披风列表，请稍候……")
+        If McLoginMsLoader.State <> LoadState.Finished Then Hint(Lang("Pages.PageLaunch.MySkin_xaml.025"))
         IsChanging = True
         '开始实际获取
         RunInNewThread(
@@ -226,7 +226,7 @@ Retry:
                 '获取登录信息
                 If McLoginMsLoader.State <> LoadState.Finished Then McLoginMsLoader.WaitForExit(PageLoginMsSkin.GetLoginData())
                 If McLoginMsLoader.State <> LoadState.Finished Then
-                    Hint("登录失败，无法更改披风！", HintType.Red)
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.024"), HintType.Red)
                     Return
                 End If
                 Dim AccessToken As String = McLoginMsLoader.Output.AccessToken
@@ -238,24 +238,24 @@ Retry:
                 Sub()
                     Try
                         Dim CapeNames As New Dictionary(Of String, String) From {
-                            {"Migrator", "迁移者披风"}, {"MapMaker", "Realms 地图制作者披风"}, {"Moderator", "Mojira 管理员披风"},
-                            {"Translator-Chinese", "Crowdin 中文翻译者披风"}, {"Translator", "Crowdin 翻译者披风"}, {"Cobalt", "Cobalt 披风"},
-                            {"Vanilla", "原版披风"}, {"Minecon2011", "Minecon 2011 参与者披风"}, {"Minecon2012", "Minecon 2012 参与者披风"},
-                            {"Minecon2013", "Minecon 2013 参与者披风"}, {"Minecon2015", "Minecon 2015 参与者披风"}, {"Minecon2016", "Minecon 2016 参与者披风"},
-                            {"Cherry Blossom", "樱花披风"}, {"15th Anniversary", "15 周年纪念披风"}, {"Purple Heart", "紫色心形披风"},
-                            {"Follower's", "追随者披风"}, {"MCC 15th Year", "MCC 15 周年披风"}, {"Minecraft Experience", "村民救援披风"},
-                            {"Mojang Office", "Mojang 办公室披风"}, {"Home", "家园披风"}, {"Menace", "入侵披风"}, {"Yearn", "渴望披风"},
-                            {"Common", "普通披风"}, {"Pan", "薄煎饼披风"}, {"Founder's", "创始人披风"}, {"Copper", "铜披风"}, {"Zombie Horse", "僵尸马披风"}, {"Builder", "建造者披风"}, {"Crafter", "工匠披风"},
-                            {"Aurora", "极光披风"}
+                            {"Migrator", Lang("Pages.PageLaunch.MySkin_xaml.026")}, {"MapMaker", Lang("Pages.PageLaunch.MySkin_xaml.027")}, {"Moderator", Lang("Pages.PageLaunch.MySkin_xaml.028")},
+                            {"Translator-Chinese", Lang("Pages.PageLaunch.MySkin_xaml.029")}, {"Translator", Lang("Pages.PageLaunch.MySkin_xaml.030")}, {"Cobalt", Lang("Pages.PageLaunch.MySkin_xaml.031")},
+                            {"Vanilla", Lang("Pages.PageLaunch.MySkin_xaml.032")}, {"Minecon2011", Lang("Pages.PageLaunch.MySkin_xaml.033")}, {"Minecon2012", Lang("Pages.PageLaunch.MySkin_xaml.034")},
+                            {"Minecon2013", Lang("Pages.PageLaunch.MySkin_xaml.035")}, {"Minecon2015", Lang("Pages.PageLaunch.MySkin_xaml.036")}, {"Minecon2016", Lang("Pages.PageLaunch.MySkin_xaml.037")},
+                            {"Cherry Blossom", Lang("Pages.PageLaunch.MySkin_xaml.038")}, {"15th Anniversary", Lang("Pages.PageLaunch.MySkin_xaml.039")}, {"Purple Heart", Lang("Pages.PageLaunch.MySkin_xaml.040")},
+                            {"Follower's", Lang("Pages.PageLaunch.MySkin_xaml.041")}, {"MCC 15th Year", Lang("Pages.PageLaunch.MySkin_xaml.042")}, {"Minecraft Experience", Lang("Pages.PageLaunch.MySkin_xaml.043")},
+                            {"Mojang Office", Lang("Pages.PageLaunch.MySkin_xaml.044")}, {"Home", Lang("Pages.PageLaunch.MySkin_xaml.045")}, {"Menace", Lang("Pages.PageLaunch.MySkin_xaml.046")}, {"Yearn", Lang("Pages.PageLaunch.MySkin_xaml.047")},
+                            {"Common", Lang("Pages.PageLaunch.MySkin_xaml.048")}, {"Pan", Lang("Pages.PageLaunch.MySkin_xaml.049")}, {"Founder's", Lang("Pages.PageLaunch.MySkin_xaml.050")}, {"Copper", Lang("Pages.PageLaunch.MySkin_xaml.051")}, {"Zombie Horse", Lang("Pages.PageLaunch.MySkin_xaml.052")}, {"Builder", Lang("Pages.PageLaunch.MySkin_xaml.053")}, {"Crafter", Lang("Pages.PageLaunch.MySkin_xaml.054")},
+                            {"Aurora", Lang("Pages.PageLaunch.MySkin_xaml.055")}
                         }
                         Dim SelectionControl As New List(Of IMyRadio) From {
-                            New MyRadioBox With {.Text = "无披风", .Checked = Not SkinData("capes").Any(Function(c) c("state")?.ToString = "ACTIVE")}}
+                            New MyRadioBox With {.Text = Lang("Pages.PageLaunch.MySkin_xaml.056"), .Checked = Not SkinData("capes").Any(Function(c) c("state")?.ToString = "ACTIVE")}}
                         For Each Cape In SkinData("capes")
                             Dim CapeName As String = Cape("alias").ToString
                             If CapeNames.ContainsKey(CapeName) Then CapeName = CapeNames(CapeName)
                             SelectionControl.Add(New MyRadioBox With {.Text = CapeName, .Checked = Cape("state")?.ToString = "ACTIVE"})
                         Next
-                        SelectedIndex = MyMsgBoxSelect(SelectionControl, "选择披风", "确定", "取消")
+                        SelectedIndex = MyMsgBoxSelect(SelectionControl, Lang("Pages.PageLaunch.MySkin_xaml.057"), Lang("FormMain_xaml.044"), Lang("FormMain_xaml.045"))
                     Catch ex As Exception
                         Logger.Error(ex, "获取玩家皮肤列表失败")
                     End Try
@@ -268,10 +268,10 @@ Retry:
                     ContentType:="application/json",
                     Headers:={{"Authorization", "Bearer " & AccessToken}})
                 If Result.Contains("""errorMessage""") Then
-                    Hint("更改披风失败：" & Result.DeserializeJson()("errorMessage").ToString, HintType.Red)
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.059") & Result.DeserializeJson()("errorMessage").ToString, HintType.Red)
                     Return
                 Else
-                    Hint("更改披风成功！", HintType.Green)
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.060"), HintType.Green)
                     '更新当前选择的披风
                     For Each Cape In SkinData("capes")
                         Cape("state") = "INACTIVE"
@@ -287,20 +287,20 @@ Retry:
                         Case HttpStatusCode.BadRequest
                             Logger.Warn(ex, "更改披风时遭遇 400 错误")
                             If requestException.Response?.Contains("""error""") Then
-                                Hint("更改披风失败：" & requestException.Response.DeserializeJson()("error").ToString, HintType.Red)
+                                Hint(Lang("Pages.PageLaunch.MySkin_xaml.059") & requestException.Response.DeserializeJson()("error").ToString, HintType.Red)
                                 Return
                             ElseIf requestException.Response?.Contains("""errorMessage""") Then
-                                Hint("更改披风失败：" & requestException.Response.DeserializeJson()("errorMessage").ToString, HintType.Red)
+                                Hint(Lang("Pages.PageLaunch.MySkin_xaml.059") & requestException.Response.DeserializeJson()("errorMessage").ToString, HintType.Red)
                                 Return
                             End If
                         Case HttpStatusCode.Unauthorized
                             Logger.Warn(ex, "更改披风时遭遇 401 错误")
-                            Hint("正在重新登录，将在登录后自动更改披风……")
+                            Hint(Lang("Pages.PageLaunch.MySkin_xaml.063"))
                             McLoginMsLoader.Start(PageLoginMsSkin.GetLoginData(), IsForceRestart:=True)
                             GoTo Retry
                     End Select
                 ElseIf ex.IsBadNetwork Then
-                    Hint("更改披风失败：连接 Mojang 服务器超时，请稍后再试，或使用 VPN 改善网络环境", HintType.Red)
+                    Hint(Lang("Pages.PageLaunch.MySkin_xaml.064"), HintType.Red)
                 Else
                     Logger.Error(ex, "更改披风失败", LogBehavior.Toast)
                 End If

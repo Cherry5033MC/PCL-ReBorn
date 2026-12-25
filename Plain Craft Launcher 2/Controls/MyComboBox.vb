@@ -1,4 +1,4 @@
-Public Class MyComboBox
+﻿Public Class MyComboBox
     Inherits ComboBox
     Implements ISettingControl
     Public Event TextChanged(sender As Object, e As TextChangedEventArgs)
@@ -46,7 +46,7 @@ Public Class MyComboBox
                     TextBox.Text = value
                 End If
             Else
-                Throw New NotSupportedException("该 ComboBox 不支持修改文本。")
+                Throw New NotSupportedException(Lang("Controls.MyComboBox.002"))
             End If
         End Set
     End Property

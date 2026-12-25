@@ -1,4 +1,4 @@
-Public Class PageSetupSystem
+﻿Public Class PageSetupSystem
 
 
     Private Sub PageSetupSystem_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
@@ -29,7 +29,7 @@ Public Class PageSetupSystem
             TextAiApiKey.Password = ""
             IsUpdatingAiUi = False
             Logger.Info("已初始化启动器页设置")
-            Hint("已初始化启动器页设置！", HintType.Green, False)
+            Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.002"), HintType.Green, False)
         Catch ex As Exception
             IsUpdatingAiUi = False
             Logger.Error(ex, "初始化启动器页设置失败", LogBehavior.Alert)
@@ -50,43 +50,43 @@ Public Class PageSetupSystem
                 Case Is <= 41
                     Return (v - 21) & " M/s"
                 Case Else
-                    Return "无限制"
+                    Return Lang("Pages.PageSetup.PageSetupSystem_xaml.004")
             End Select
         End Function
-        SliderDebugAnim.GetHintText = Function(v) If(v > 29, "关闭", (v / 10 + 0.1) & "x")
+        SliderDebugAnim.GetHintText = Function(v) If(v > 29, Lang("Pages.PageInstance.PageInstanceSetup.006"), (v / 10 + 0.1) & "x")
     End Sub
     Private Sub SliderDownloadThread_PreviewChange(sender As Object, e As RouteEventArgs) Handles SliderDownloadThread.PreviewChange
         If SliderDownloadThread.Value < 100 Then Return
         If Not Settings.Get(Of Boolean)("HintDownloadThread") Then
             Settings.Set("HintDownloadThread", True)
-            MyMsgBox("如果设置过多的下载线程，可能会导致下载时出现非常严重的卡顿。" & vbCrLf &
-                     "一般设置 64 线程即可满足大多数下载需求，除非你知道你在干什么，否则不建议设置更多的线程数！", "警告", "我知道了", IsWarn:=True)
+            MyMsgBox(Lang("Pages.PageSetup.PageSetupSystem_xaml.005") & vbCrLf &
+                     Lang("Pages.PageSetup.PageSetupSystem_xaml.006"), Lang("Pages.PageSelectLeft_xaml.047"), Lang("Application_xaml.023"), IsWarn:=True)
         End If
     End Sub
 
     '调试模式
     Private Sub CheckDebugMode_Change() Handles CheckDebugMode.Change
-        If AniControlEnabled = 0 Then Hint("部分调试信息将在刷新或启动器重启后切换显示！",, False)
+        If AniControlEnabled = 0 Then Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.007"),, False)
     End Sub
 
     '自动更新
     Private Sub ComboSystemActivity_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles ComboSystemActivity.SelectionChanged
         If AniControlEnabled <> 0 Then Return
         If ComboSystemActivity.SelectedIndex <> 2 Then Return
-        If MyMsgBox("若选择此项，即使在将来出现严重问题时，你也无法获取相关通知。" & vbCrLf &
-                    "例如，如果发现某个版本游戏存在严重 Bug，你可能就会因为无法得到通知而导致无法预知的后果。" & vbCrLf & vbCrLf &
-                    "一般选择 仅在有重要通知时显示公告 就可以让你尽量不受打扰了。" & vbCrLf &
-                    "除非你在制作服务器整合包，或时常手动更新启动器，否则极度不推荐选择此项！", "警告", "我知道我在做什么", "取消", IsWarn:=True) = 2 Then
+        If MyMsgBox(Lang("Pages.PageSetup.PageSetupSystem_xaml.008") & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.009") & vbCrLf & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.010") & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.011"), Lang("Pages.PageSelectLeft_xaml.047"), Lang("Pages.PageInstance.PageInstanceSetup_xaml.036"), Lang("FormMain_xaml.045"), IsWarn:=True) = 2 Then
             If e.RemovedItems.Count > 0 Then ComboSystemActivity.SelectedItem = e.RemovedItems(0)
         End If
     End Sub
     Private Sub ComboSystemUpdate_SelectionChanged(sender As Object, e As SelectionChangedEventArgs) Handles ComboSystemUpdate.SelectionChanged
         If AniControlEnabled <> 0 Then Return
         If ComboSystemUpdate.SelectedIndex <> 3 Then Return
-        If MyMsgBox("若选择此项，即使在启动器将来出现严重问题时，你也无法获取更新并获得修复。" & vbCrLf &
-                    "例如，如果官方修改了登录方式，从而导致现有启动器无法登录，你可能就会因为无法更新而无法开始游戏。" & vbCrLf & vbCrLf &
-                    "一般选择 仅在有重大漏洞更新时显示提示 就可以让你尽量不受打扰了。" & vbCrLf &
-                    "除非你在制作服务器整合包，或时常手动更新启动器，否则极度不推荐选择此项！", "警告", "我知道我在做什么", "取消", IsWarn:=True) = 2 Then
+        If MyMsgBox(Lang("Pages.PageSetup.PageSetupSystem_xaml.012") & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.013") & vbCrLf & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.014") & vbCrLf &
+                    Lang("Pages.PageSetup.PageSetupSystem_xaml.011"), Lang("Pages.PageSelectLeft_xaml.047"), Lang("Pages.PageInstance.PageInstanceSetup_xaml.036"), Lang("FormMain_xaml.045"), IsWarn:=True) = 2 Then
             If e.RemovedItems.Count > 0 Then ComboSystemUpdate.SelectedItem = e.RemovedItems(0)
         End If
     End Sub
@@ -177,11 +177,11 @@ Public Class PageSetupSystem
     Private Sub RefreshAiKeyState()
         If LabAiKeyState Is Nothing Then Return
         If Not String.IsNullOrEmpty(TextAiApiKey.Password) Then
-            LabAiKeyState.Text = "已保存"
+            LabAiKeyState.Text = Lang("Pages.PageSetup.PageSetupSystem_xaml.018")
         ElseIf AiHasSavedKey() Then
-            LabAiKeyState.Text = "已保存，留空则不修改"
+            LabAiKeyState.Text = Lang("Pages.PageSetup.PageSetupSystem_xaml.019")
         Else
-            LabAiKeyState.Text = "未填写"
+            LabAiKeyState.Text = Lang("Pages.PageSetup.PageSetupSystem_xaml.020")
         End If
         LabAiKeyState.Opacity = If(AiIsCustomMode(), 0.6, 0.3)
     End Sub
@@ -225,10 +225,10 @@ Public Class PageSetupSystem
         TextAiApiKey.Opacity = ControlOpacity
         ComboAiModel.Opacity = ControlOpacity
         BtnAiModelRefresh.Opacity = ControlOpacity
-        BtnAiModelRefresh.Text = If(IsAiModelLoading, "正在获取……", "刷新模型列表")
+        BtnAiModelRefresh.Text = If(IsAiModelLoading, Lang("Pages.PageSetup.PageSetupSystem_xaml.021"), Lang("Pages.PageSetup.PageSetupSystem.057"))
         LabAiHint.Text = If(IsCustom,
-            "填写接口地址与 API Key 后会自动获取可用模型列表，请从中选择一个模型。",
-            "当前使用启动器内置的公共密钥，无需额外配置。")
+            Lang("Pages.PageSetup.PageSetupSystem_xaml.022"),
+            Lang("Pages.PageSetup.PageSetupSystem_xaml.023"))
         RefreshAiKeyState()
     End Sub
 
@@ -275,17 +275,17 @@ Public Class PageSetupSystem
         Dim BaseUrl As String = If(TextAiApiBaseUrl.Text, "").Trim()
         Dim ApiKey As String = AiGetApiKey()
         If BaseUrl.Length = 0 OrElse ApiKey.Length = 0 Then
-            If Not IsAuto Then Hint("请先填写接口地址与 API Key，再获取模型列表！", HintType.Red)
+            If Not IsAuto Then Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.024"), HintType.Red)
             Return
         End If
         If Not BaseUrl.RegexCheck("^(?i)https?://") Then
-            Hint("接口地址需要以 http:// 或 https:// 开头！", HintType.Red)
+            Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.025"), HintType.Red)
             Return
         End If
         '开始获取
         IsAiModelLoading = True
         RefreshAiUiState()
-        If Not IsAuto Then Hint("正在获取模型列表……")
+        If Not IsAuto Then Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.026"))
         RunInNewThread(
         Sub()
             Try
@@ -302,7 +302,7 @@ Public Class PageSetupSystem
                 End Sub)
             Catch ex As Exception
                 Logger.Warn(ex, "获取 AI 模型列表失败")
-                Hint("获取模型列表失败：" & ex.Message, HintType.Red)
+                Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.030") & ex.Message, HintType.Red)
             Finally
                 IsAiModelLoading = False
                 RunInUi(Sub() RefreshAiUiState())
@@ -362,10 +362,10 @@ Public Class PageSetupSystem
 #Region "导出 / 导入设置"
 
     Private Sub BtnSystemSettingExp_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnSystemSettingExp.Click
-        Hint("该功能尚在开发中！")
+        Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.032"))
     End Sub
     Private Sub BtnSystemSettingImp_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnSystemSettingImp.Click
-        Hint("该功能尚在开发中！")
+        Hint(Lang("Pages.PageSetup.PageSetupSystem_xaml.032"))
     End Sub
 
 #End Region

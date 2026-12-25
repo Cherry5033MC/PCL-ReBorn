@@ -1,6 +1,6 @@
 <local:MyPageRight x:Class="PageOtherTest"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:PCL"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
     xmlns:local="clr-namespace:PCL"
@@ -9,25 +9,51 @@
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
         <StackPanel x:Name="PanMain" Margin="25,10">
 
-            <local:MyCard Margin="0,15" Title="今日人品">
+            <local:MyCard Margin="0,15" Title="{l:Lang Pages.PageOther.PageOtherTest.001}">
                 <Grid Margin="21,40,21,16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="LabJrrp" Text="每天的游戏运势。试试看，今天适合肝一整天，还是适合早点睡觉？" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <local:MyButton x:Name="BtnJrrp" Text="测一测" Grid.Column="1" Width="110" Height="35" ColorType="Highlight" Margin="15,0,0,0" />
+                    <TextBlock x:Name="LabJrrp" Text="{l:Lang Pages.PageOther.PageOtherTest.002}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <local:MyButton x:Name="BtnJrrp" Text="{l:Lang Pages.PageOther.PageOtherTest.003}" Grid.Column="1" Width="110" Height="35" ColorType="Highlight" Margin="15,0,0,0" />
                 </Grid>
             </local:MyCard>
 
-            <local:MyCard Margin="0,0,0,15" Title="自定义下载">
+            <local:MyCard Margin="0,0,0,15" Title="{l:Lang Pages.PageOther.PageOtherTest.006}">
+                <Grid Margin="21,40,21,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="LabEchoHint" Grid.Row="0" Grid.Column="0" Text="{l:Lang Pages.PageOther.PageOtherTest.007}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <local:MyButton x:Name="BtnEchoShow" Grid.Row="0" Grid.Column="1" Text="{l:Lang Pages.PageOther.PageOtherTest.008}" Width="110" Height="35" ColorType="Highlight" Margin="15,0,0,0" />
+                    <StackPanel x:Name="PanEchoContent" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="LabEchoSource" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource ColorBrushGray2}" />
+                            <local:MyIconButton x:Name="BtnEchoRefresh" Grid.Column="1" Height="22" Width="22" Margin="9,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Right" LogoScale="0.85" Logo="M512.0 838.3c-80.2 0-153.4-29.3-210.2-77.4l75.5-75.5c11.5-11.5 25.8-22.0 25.8-37.0a27.2 27.2 0 0 0-27.1-27.1H104.0c-27.1 0-27.1 23.9-27.1 27.1v271.9a27.1 27.1 0 0 0 27.1 27.1c15.0 0 27.8-16.6 42.5-31.2l77.9-77.9c76.6 67.7 177.1 108.9 287.4 108.9 221.7 0 404.5-166.0 431.2-380.6h-109.8c-25.9 154.2-159.7 271.9-321.3 271.9zM919.9 76.6c-15.0 0-27.8 16.6-42.5 31.3L799.5 185.8c-76.5-67.7-177.1-108.9-287.4-108.9-221.8 0-404.5 166.1-431.3 380.6H190.6c25.9-154.2 159.7-271.9 321.4-271.9 80.2 0 153.4 29.3 210.1 77.4l-75.5 75.5c-11.6 11.5-25.8 22.0-25.8 37.1a27.2 27.2 0 0 0 27.1 27.1h271.9c27.1 0 27.1-23.9 27.1-27.1V103.8a27.1 27.1 0 0 0-27.1-27.1z" />
+                        </Grid>
+                        <StackPanel x:Name="PanEchoList" Margin="0,-2,0,0" />
+                    </StackPanel>
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="{l:Lang Modules.Base.ModNet.097}">
                 <Grid Margin="21,40,21,16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="输入任意文件链接，使用 PCL 的多线程下载引擎进行下载，下载进度会显示在左下角的任务栏中。" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    <local:MyButton x:Name="BtnCustomDownload" Text="新建下载" Grid.Column="1" Width="110" Height="35" Margin="15,0,0,0" />
+                    <TextBlock Text="{l:Lang Pages.PageOther.PageOtherTest.004}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <local:MyButton x:Name="BtnCustomDownload" Text="{l:Lang Pages.PageOther.PageOtherTest.005}" Grid.Column="1" Width="110" Height="35" Margin="15,0,0,0" />
                 </Grid>
             </local:MyCard>
 

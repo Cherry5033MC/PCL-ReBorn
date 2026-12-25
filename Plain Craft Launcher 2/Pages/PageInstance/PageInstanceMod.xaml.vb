@@ -1,4 +1,4 @@
-Public Class PageInstanceMod
+﻿Public Class PageInstanceMod
     Implements IRefreshable
 
 #Region "初始化"
@@ -49,7 +49,7 @@ Public Class PageInstanceMod
         End Try
         If FrmInstanceMod IsNot Nothing Then FrmInstanceMod.ReloadModList(True) '无需 Else，还没加载刷个鬼的新
         FrmInstanceLeft.ItemMod.Checked = True
-        Hint("正在刷新……", Log:=False)
+        Hint(Lang("Pages.PageDownload.PageDownloadLeft_xaml.003"), Log:=False)
     End Sub
 
     Private Sub LoaderInit() Handles Me.Initialized
@@ -111,17 +111,17 @@ Public Class PageInstanceMod
         AddHandler sender.Click, Sub(ss As MyLocalModItem, ee As EventArgs) ss.Checked = Not ss.Checked
         '图标按钮
         Dim BtnOpen As New MyIconButton With {.LogoScale = 1.05, .Logo = Logo.IconButtonOpen, .Tag = sender}
-        BtnOpen.ToolTip = "打开文件位置"
+        BtnOpen.ToolTip = Lang("Pages.PageInstance.PageInstanceMod_xaml.006")
         AddHandler BtnOpen.Click, AddressOf Open_Click
         Dim BtnCont As New MyIconButton With {.LogoScale = 1, .Logo = Logo.IconButtonInfo, .Tag = sender}
-        BtnCont.ToolTip = "详情"
+        BtnCont.ToolTip = Lang("Pages.PageInstance.PageInstanceMod_xaml.007")
         AddHandler BtnCont.Click, AddressOf Info_Click
         AddHandler sender.MouseRightButtonUp, AddressOf Info_Click
         Dim BtnDelete As New MyIconButton With {.LogoScale = 1, .Logo = Logo.IconButtonDelete, .Tag = sender}
-        BtnDelete.ToolTip = "删除"
+        BtnDelete.ToolTip = Lang("Pages.PageSelectLeft_xaml.005")
         AddHandler BtnDelete.Click, AddressOf Delete_Click
         Dim BtnED As New MyIconButton With {.LogoScale = 1, .Logo = If(sender.Entry.IsEnabled, Logo.IconButtonStop, Logo.IconButtonCheck), .Tag = sender}
-        BtnED.ToolTip = If(sender.Entry.IsEnabled, "禁用", "启用")
+        BtnED.ToolTip = If(sender.Entry.IsEnabled, Lang("Pages.PageInstance.PageInstanceMod.016"), Lang("Pages.PageInstance.PageInstanceMod.015"))
         AddHandler BtnED.Click, AddressOf ED_Click
         sender.Buttons = {BtnCont, BtnOpen, BtnED, BtnDelete}
     End Sub
@@ -174,7 +174,7 @@ Public Class PageInstanceMod
         Next
         Dim DisabledCount As Integer = AnyCount - EnabledCount
         '显示
-        BtnFilterAll.Text = If(IsSearching, "搜索结果", "全部") & $" ({AnyCount})"
+        BtnFilterAll.Text = If(IsSearching, Lang("Pages.PageInstance.PageInstanceMod_xaml.008"), Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.003")) & $" ({AnyCount})"
         BtnFilterCanUpdate.Text = $"可更新 ({UpdateCount})"
         BtnFilterCanUpdate.Visibility = If(Filter = FilterType.CanUpdate OrElse UpdateCount > 0, Visibility.Visible, Visibility.Collapsed)
         BtnFilterEnabled.Text = $"启用 ({EnabledCount})"
@@ -278,7 +278,7 @@ Public Class PageInstanceMod
     ''' 安装 Mod。
     ''' </summary>
     Private Sub BtnManageInstall_Click(sender As Object, e As MouseButtonEventArgs) Handles BtnManageInstall.Click, BtnHintInstall.Click
-        Dim FileList = Dialogs.SelectFile("选择要安装的 Mod", True, filter:={({"jar", "litemod", "disabled", "old"}, "Mod 文件")})
+        Dim FileList = Dialogs.SelectFile(Lang("Pages.PageInstance.PageInstanceMod_xaml.015"), True, filter:={({"jar", "litemod", "disabled", "old"}, Lang("Pages.PageInstance.PageInstanceMod_xaml.016"))})
         If Not FileList.Any Then Return
         InstallMods(FileList)
     End Sub
@@ -293,7 +293,7 @@ Public Class PageInstanceMod
         Logger.Info("文件为 jar/litemod 格式，尝试作为 Mod 安装")
         '检查回收站：回收站中的文件有错误的文件名
         If FilePathList.First.Contains(":\$RECYCLE.BIN\") Then
-            Hint("请先将文件从回收站还原，再尝试安装！", HintType.Red)
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.018"), HintType.Red)
             Return True
         End If
         '获取并检查目标版本
@@ -301,10 +301,10 @@ Public Class PageInstanceMod
         If FrmMain.PageCurrent = FormMain.PageType.InstanceSetup Then Instance = PageInstanceLeft.Instance
         If FrmMain.PageCurrent = FormMain.PageType.InstanceSelect OrElse Instance Is Nothing OrElse Not Instance.Modable Then
             '正在选择版本，或当前版本不能安装 Mod
-            Hint("若要安装 Mod，请先选择一个可以安装 Mod 的版本！")
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.019"))
         ElseIf Not (FrmMain.PageCurrent = FormMain.PageType.InstanceSetup AndAlso FrmMain.PageCurrentSub = FormMain.PageSubType.InstanceMod) Then
             '未处于 Mod 管理页面
-            If MyMsgBox($"是否要将这{If(FilePathList.IsSingle, "个", "些")}文件作为 Mod 安装到 {Instance.Name}？", "Mod 安装确认", "确定", "取消") = 1 Then GoTo Install
+            If MyMsgBox($"是否要将这{If(FilePathList.IsSingle, "个", "些")}文件作为 Mod 安装到 {Instance.Name}？", Lang("Pages.PageInstance.PageInstanceMod_xaml.022"), Lang("FormMain_xaml.044"), Lang("FormMain_xaml.045")) = 1 Then GoTo Install
         Else
             '处于 Mod 管理页面
 Install:
@@ -350,15 +350,15 @@ Install:
         Dim TargetInstance As McInstance = PageInstanceLeft.Instance
         If TargetInstance Is Nothing Then Return
         If Not IsIndieEnabled() Then
-            Hint("未开启版本隔离时，多个 MC 版本会共用同一个 Mod 文件夹，无法判断前置属于哪个版本。请在 版本设置 → 设置 中开启版本隔离后再试！")
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.026"))
             Return
         End If
         If Not TargetInstance.Modable Then
-            Hint("由于当前版本不能安装 Mod，因此无需补全前置！")
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.027"))
             Return
         End If
         If LocalResourceLoader.State <> LoadState.Finished Then
-            Hint("请等待 Mod 列表加载完成后再试！")
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.028"))
             Return
         End If
         '收集已经识别到版本信息的 Mod，按来源平台分组
@@ -370,10 +370,10 @@ Install:
             If Not Sources(Platform).Contains(Entry.ProjectVersion) Then Sources(Platform).Add(Entry.ProjectVersion)
         Next
         If Not Sources.Any() Then
-            Hint("没有识别到任何 Mod 的前置信息，请稍后再试！", HintType.Red)
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.029"), HintType.Red)
             Return
         End If
-        Hint("正在检查 Mod 前置……")
+        Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.030"))
         Logger.Info($"开始检查 {Sources.Sum(Function(s) s.Value.Count)} 个 Mod 的前置")
         RunInNewThread(
         Sub()
@@ -384,20 +384,20 @@ Install:
                     Items.AddRange(ModDependency.FindMissingDependencies(Pair.Value, Pair.Key, TargetInstance))
                 Next
                 If Not Items.Any() Then
-                    Hint("没有发现缺失的前置！", HintType.Green)
+                    Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.032"), HintType.Green)
                     Return
                 End If
                 '确认后开始下载
                 If Not ModDependency.ConfirmDependencyDownload(Items) Then Return
                 Dim Files As List(Of NetFile) = ModDependency.BuildDependencyNetFiles(Items, TargetInstance.PathIndie & "mods\")
                 If Not Files.Any() Then
-                    Hint("没有可以下载的前置文件！", HintType.Red)
+                    Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.033"), HintType.Red)
                     Return
                 End If
                 RunInUi(
                 Sub()
-                    Dim DownloadLoader As New LoaderDownload("下载前置文件", Files) With {.ProgressWeight = Files.Count * 1.5}
-                    Dim Loader As New LoaderCombo(Of Integer)("补全前置：" & TargetInstance.Name, New List(Of LoaderBase) From {DownloadLoader}) With {.OnStateChanged =
+                    Dim DownloadLoader As New LoaderDownload(Lang("Pages.PageInstance.PageInstanceMod_xaml.034"), Files) With {.ProgressWeight = Files.Count * 1.5}
+                    Dim Loader As New LoaderCombo(Of Integer)(Lang("Pages.PageInstance.PageInstanceMod_xaml.035") & TargetInstance.Name, New List(Of LoaderBase) From {DownloadLoader}) With {.OnStateChanged =
                     Sub(MyLoader)
                         LoaderStateChangedHintOnly(MyLoader)
                         If MyLoader.State = LoadState.Finished Then ReloadModList(True)
@@ -409,7 +409,7 @@ Install:
                 End Sub)
             Catch ex As Exception
                 Logger.Warn(ex, "补全 Mod 前置失败")
-                Hint("补全 Mod 前置失败：" & ex.Message, HintType.Red)
+                Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.037") & ex.Message, HintType.Red)
             End Try
         End Sub, "Complete Mod Dependency")
     End Sub
@@ -564,7 +564,7 @@ Install:
                     If FileUtils.Exists(ModEntity.File.FullName) Then
                         '同时存在两个名称的 Mod
                         If CryptographyUtils.ComputeFileHash(ModEntity.File.FullName) <> CryptographyUtils.ComputeFileHash(NewPath) Then
-                            MyMsgBox($"目前同时存在启用和禁用的两个 Mod 文件：{vbCrLf} - {PathUtils.GetLastPart(NewPath)}{vbCrLf} - {ModEntity.File.Name}{vbCrLf}{vbCrLf}注意，这两个文件的内容并不相同。{vbCrLf}在手动删除或重命名其中一个文件后，才能继续操作。", "存在文件冲突")
+                            MyMsgBox($"目前同时存在启用和禁用的两个 Mod 文件：{vbCrLf} - {PathUtils.GetLastPart(NewPath)}{vbCrLf} - {ModEntity.File.Name}{vbCrLf}{vbCrLf}注意，这两个文件的内容并不相同。{vbCrLf}在手动删除或重命名其中一个文件后，才能继续操作。", Lang("Pages.PageInstance.PageInstanceMod_xaml.042"))
                             Continue For
                         End If
                     Else
@@ -607,7 +607,7 @@ Install:
         If IsSuccessful Then
             RefreshBars()
         Else
-            Hint("由于文件被占用，Mod 的状态切换失败，请尝试关闭正在运行的游戏后再试！", HintType.Red)
+            Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.046"), HintType.Red)
             ReloadModList(True)
         End If
         LoaderRun(LoaderFolderRunType.UpdateOnly)
@@ -627,7 +627,7 @@ Install:
     Public Sub UpdateMods(ModList As IEnumerable(Of LocalResourceFile))
         '更新前警告
         If Not Settings.Get(Of Boolean)("HintUpdateMod") OrElse ModList.Count >= 15 Then
-            If MyMsgBox($"新版本 Mod 可能不兼容旧存档或者其他 Mod，这可能导致游戏崩溃，甚至永久损坏存档！{vbCrLf}如果你在游玩整合包，请千万不要自行更新 Mod！{vbCrLf}{vbCrLf}在更新前，请先备份存档，并检查 Mod 的更新日志。{vbCrLf}如果更新后出现问题，你也可以在回收站找回更新前的 Mod。", "Mod 更新警告", "我已了解风险，继续更新", "取消", IsWarn:=True) = 1 Then
+            If MyMsgBox($"新版本 Mod 可能不兼容旧存档或者其他 Mod，这可能导致游戏崩溃，甚至永久损坏存档！{vbCrLf}如果你在游玩整合包，请千万不要自行更新 Mod！{vbCrLf}{vbCrLf}在更新前，请先备份存档，并检查 Mod 的更新日志。{vbCrLf}如果更新后出现问题，你也可以在回收站找回更新前的 Mod。", Lang("Pages.PageInstance.PageInstanceMod_xaml.048"), Lang("Pages.PageInstance.PageInstanceMod_xaml.049"), Lang("FormMain_xaml.045"), IsWarn:=True) = 1 Then
                 Settings.Set("HintUpdateMod", True)
             Else
                 Return
@@ -674,8 +674,8 @@ Install:
             '构造加载器
             Dim InstallLoaders As New List(Of LoaderBase)
             Dim FinishedFileNames As New List(Of String)
-            InstallLoaders.Add(New LoaderDownload("下载新版 Mod 文件", FileList) With {.ProgressWeight = ModList.Count * 1.5}) '每个 Mod 需要 1.5s
-            InstallLoaders.Add(New LoaderTask(Of Integer, Integer)("替换旧版 Mod 文件",
+            InstallLoaders.Add(New LoaderDownload(Lang("Pages.PageInstance.PageInstanceMod_xaml.050"), FileList) With {.ProgressWeight = ModList.Count * 1.5}) '每个 Mod 需要 1.5s
+            InstallLoaders.Add(New LoaderTask(Of Integer, Integer)(Lang("Pages.PageInstance.PageInstanceMod_xaml.051"),
             Sub()
                 Try
                     For Each Entry As LocalResourceFile In ModList
@@ -698,7 +698,7 @@ Install:
                 End Try
             End Sub))
             '结束处理
-            Dim Loader As New LoaderCombo(Of IEnumerable(Of LocalResourceFile))("Mod 更新：" & PageInstanceLeft.Instance.Name, InstallLoaders)
+            Dim Loader As New LoaderCombo(Of IEnumerable(Of LocalResourceFile))(Lang("Pages.PageInstance.PageInstanceMod_xaml.055") & PageInstanceLeft.Instance.Name, InstallLoaders)
             Dim PathMods As String = PageInstanceLeft.Instance.PathIndie & "mods\"
             Loader.OnStateChanged =
             Sub()
@@ -714,9 +714,9 @@ Install:
                                 Hint($"已成功更新 {FinishedFileNames.Count} 个 Mod！", HintType.Green)
                         End Select
                     Case LoadState.Failed
-                        Hint("Mod 更新失败：" & Loader.Error.GetDisplay(False), HintType.Red)
+                        Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.059") & Loader.Error.GetDisplay(False), HintType.Red)
                     Case LoadState.Canceled
-                        Hint("Mod 更新已中止！", HintType.Blue)
+                        Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.060"), HintType.Blue)
                     Case Else
                         Return
                 End Select
@@ -789,7 +789,7 @@ Install:
             Next
             RefreshBars()
             If Not IsSuccessful Then
-                Hint("由于文件被占用，Mod 删除失败，请尝试关闭正在运行的游戏后再试！", HintType.Red)
+                Hint(Lang("Pages.PageInstance.PageInstanceMod_xaml.067"), HintType.Red)
                 ReloadModList(True)
             ElseIf PanList.Children.Count = 0 Then
                 ReloadModList(True) '删除了全部文件
@@ -836,8 +836,8 @@ Install:
                 '获取信息
                 Dim ContentLines As New List(Of String)
                 If ModEntry.Description IsNot Nothing Then ContentLines.Add(ModEntry.Description & vbCrLf)
-                ContentLines.Add("文件：" & ModEntry.File.Name & "（" & StringUtils.FormatByteSize(ModEntry.File.Length) & "）")
-                If ModEntry.Version IsNot Nothing Then ContentLines.Add("版本：" & ModEntry.Version)
+                ContentLines.Add(Lang("Pages.PageInstance.PageInstanceMod_xaml.072") & ModEntry.File.Name & "（" & StringUtils.FormatByteSize(ModEntry.File.Length) & "）")
+                If ModEntry.Version IsNot Nothing Then ContentLines.Add(Lang("Pages.PageInstance.PageInstanceMod_xaml.073") & ModEntry.Version)
                 Dim DebugInfo As New List(Of String)
                 If DebugInfo.Any Then
                     ContentLines.Add("")
@@ -857,7 +857,7 @@ Install:
                 Next
                 ModSearchName = ModSearchName.Replace("++", "+").Replace("pti+Fine", "ptiFine")
                 '百科搜索链接
-                If MyMsgBox(ContentLines.Join(vbCrLf), ModEntry.Display, "百科搜索", "返回") = 1 Then
+                If MyMsgBox(ContentLines.Join(vbCrLf), ModEntry.Display, Lang("Pages.PageInstance.PageInstanceMod_xaml.074"), Lang("Modules.Minecraft.ModLaunch.051")) = 1 Then
                     OpenWebsite("https://www.mcmod.cn/s?key=" & ModSearchName & "&site=all&filter=0")
                 End If
             End If

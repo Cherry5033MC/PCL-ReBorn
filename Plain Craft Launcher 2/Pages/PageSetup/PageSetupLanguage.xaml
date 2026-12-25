@@ -1,0 +1,46 @@
+﻿<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:PCL"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+    mc:Ignorable="d" x:Class="PageSetupLanguage"
+    PanScroll="PanBack">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+            <local:MyCard Margin="0,15" Title="{l:Lang Pages.PageSetup.PageSetupLanguage.001}">
+                <StackPanel Margin="25,37,25,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="12" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Text="{l:Lang Pages.PageSetup.PageSetupLanguage.002}" Margin="0,0,25,0" />
+                        <local:MyComboBox x:Name="ComboLanguage" Grid.Column="1"
+                                          ToolTip="{l:Lang Pages.PageSetup.PageSetupLanguage.003}" />
+                        <TextBlock x:Name="LabLanguageRegion" Grid.Row="2" Grid.ColumnSpan="2" TextWrapping="Wrap" Opacity="0.6" />
+                        <StackPanel Grid.Row="4" Grid.ColumnSpan="2">
+                            <local:MyHint Text="{l:Lang Pages.PageSetup.PageSetupLanguage.004}" Theme="Yellow" Margin="0,0,0,10" />
+                            <TextBlock TextWrapping="Wrap" Opacity="0.6"
+                                       Text="{l:Lang Pages.PageSetup.PageSetupLanguage.005}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </local:MyCard>
+            <local:MyCard Margin="0,0,0,15" Title="{l:Lang Pages.PageSetup.PageSetupLanguage.006}">
+                <StackPanel Margin="25,37,25,15">
+                    <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                               Text="{l:Lang Pages.PageSetup.PageSetupLanguage.007}" />
+                    <StackPanel x:Name="PanPackList" Margin="0,12,0,0" />
+                    <local:MyButton x:Name="BtnRefreshPacks" MinWidth="130" HorizontalAlignment="Left" Margin="0,15,0,0" Text="{l:Lang Pages.PageSetup.PageSetupLanguage.008}" Padding="13,0" />
+                    <local:MyButton x:Name="BtnOpenLangFolder" MinWidth="150" HorizontalAlignment="Left" Margin="0,15,0,0" Text="{l:Lang Pages.PageSetup.PageSetupLanguage.011}" Padding="13,0" />
+                </StackPanel>
+            </local:MyCard>
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

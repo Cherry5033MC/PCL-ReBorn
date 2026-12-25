@@ -376,6 +376,9 @@
     <Compile Include="Pages\PageSetup\PageSetupLeft.xaml.vb">
       <DependentUpon>PageSetupLeft.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Pages\PageSetup\PageSetupLanguage.xaml.vb">
+      <DependentUpon>PageSetupLanguage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Pages\PageSetup\Settings.vb" />
     <Compile Include="Pages\PageSetup\PageSetupLaunch.xaml.vb">
       <DependentUpon>PageSetupLaunch.xaml</DependentUpon>
@@ -630,6 +633,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="Pages\PageSetup\PageSetupLanguage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="Pages\PageSetup\PageSetupLaunch.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -709,9 +716,12 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Modules\Base\ModAnimation.vb" />
+    <Compile Include="Modules\Base\ModBase.vb" />
+    <Compile Include="Modules\Base\ModLanguage.vb" />
+    <Compile Include="Controls\LangExtension.vb" />
     <Compile Include="Modules\Base\MyBitmap.vb" />
     <Compile Include="Modules\ModMain.vb" />
-    <Compile Include="Modules\Base\ModBase.vb" />
+    <Compile Include="Modules\ModNewYearEcho.vb" />
     <Compile Include="My Project\AssemblyInfo.vb">
       <SubType>Code</SubType>
     </Compile>
@@ -729,6 +739,21 @@
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lang\lang\zh_cn.json">
+      <LogicalName>PCL.Resources.Lang.lang.zh_cn.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lang\lang\en_us.json">
+      <LogicalName>PCL.Resources.Lang.lang.en_us.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lang\lang\zh_hk.json">
+      <LogicalName>PCL.Resources.Lang.lang.zh_hk.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lang\lang\zh_tw.json">
+      <LogicalName>PCL.Resources.Lang.lang.zh_tw.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Lang\definition_language.json">
+      <LogicalName>PCL.Resources.Lang.definition_language.json</LogicalName>
     </EmbeddedResource>
     <None Include="My Project\app.manifest" />
     <None Include="My Project\Settings.settings">
@@ -771,6 +796,8 @@
     <Resource Include="Images\Blocks\CommandBlock.png" />
     <Resource Include="Images\Blocks\Grass.png" />
     <Resource Include="Images\Blocks\RedstoneBlock.png" />
+    <Resource Include="Images\Blocks\RedstoneLampOff.png" />
+    <Resource Include="Images\Blocks\RedstoneLampOn.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Blocks\GrassPath.png" />
@@ -788,47 +815,35 @@
     <Resource Include="Images\Skins\Alex.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\5.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\6.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\7.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\8.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\9.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\10.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Heads\Patrick.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\11.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\12.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Blocks\GoldBlock.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\13.png" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\Ookii.Dialogs.Wpf.dll" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Themes\42.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Blocks\RedstoneLampOff.png" />
-    <Resource Include="Images\Blocks\RedstoneLampOn.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Blocks\Fabric.png" />
@@ -869,13 +884,6 @@
     <None Include="Resources\java-wrapper.jar" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Images\Skins\Ari.png" />
-    <Resource Include="Images\Skins\Efe.png" />
-    <Resource Include="Images\Skins\Kai.png" />
-    <Resource Include="Images\Skins\Makena.png" />
-    <Resource Include="Images\Skins\Noor.png" />
-    <Resource Include="Images\Skins\Sunny.png" />
-    <Resource Include="Images\Skins\Zuri.png" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Images\Icons\Disabled.png" />

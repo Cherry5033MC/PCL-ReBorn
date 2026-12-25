@@ -1,4 +1,4 @@
-Imports System.Collections.ObjectModel
+﻿Imports System.Collections.ObjectModel
 
 Public Class PageDownloadResourceDetail
     Private ResourceItem As MyResourceItem = Nothing
@@ -41,7 +41,7 @@ Public Class PageDownloadResourceDetail
             Case LoadState.Failed
                 Dim ErrorMessage As String = ""
                 If ResourceFileLoader.Error IsNot Nothing Then ErrorMessage = ResourceFileLoader.Error.Message
-                If ErrorMessage.Contains("不是有效的 json 文件") Then
+                If ErrorMessage.Contains(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.001")) Then
                     Logger.Warn("下载的文件 json 列表损坏，已自动重试")
                     PageLoaderRestart()
                 End If
@@ -122,7 +122,7 @@ GroupDone:
             VersionFilter = Nothing
         Else
             CardFilter.Visibility = Visibility.Visible
-            Filters.Insert(0, "全部")
+            Filters.Insert(0, Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.003"))
             '转化为按钮
             For Each Version As String In Filters
                 Dim NewButton As New MyRadioButton With {
@@ -130,7 +130,7 @@ GroupDone:
                 NewButton.LabText.Margin = New Thickness(-2, 0, 10, 0)
                 AddHandler NewButton.Check,
                 Sub(sender As MyRadioButton, raiseByMouse As Boolean)
-                    VersionFilter = If(sender.Text = "全部", Nothing, sender.Text)
+                    VersionFilter = If(sender.Text = Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.003"), Nothing, sender.Text)
                     UpdateFilterResult()
                 End Sub
                 PanFilter.Children.Add(NewButton)
@@ -162,7 +162,7 @@ GroupDone:
             $"{If(TargetLoaders <> ModLoaders.None, TargetLoaders.ToString + " ", "")}{TargetVersion}（所选版本）", "")
         '归类到卡片下
         Dim Dict As New SortedDictionary(Of String, List(Of ResourceVersion))(New CardSorter(TargetCardName))
-        Dict.Add("其他", New List(Of ResourceVersion))
+        Dict.Add(Lang("Modules.Resource.ResourceProject.068"), New List(Of ResourceVersion))
         For Each Version As ResourceVersion In Results
             For Each GameVersion In Version.GameVersions
                 '检查是否符合版本筛选器
@@ -204,7 +204,7 @@ GroupDone:
             PanResults.Children.Clear()
             For Each Pair As KeyValuePair(Of String, List(Of ResourceVersion)) In Dict
                 If Not Pair.Value.Any() Then Continue For
-                If Pair.Key = TargetCardName.Replace("（所选版本）", "") Then Continue For
+                If Pair.Key = TargetCardName.Replace(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.005"), "") Then Continue For
                 '增加卡片
                 Dim NewCard As New MyCard With {.Title = Pair.Key, .Margin = New Thickness(0, 0, 0, 15)}
                 Dim NewStack As New StackPanel With {.Margin = New Thickness(20, MyCard.SwapedHeight, 18, 0), .VerticalAlignment = VerticalAlignment.Top, .RenderTransform = New TranslateTransform(0, 0), .Tag = Pair.Value}
@@ -221,8 +221,8 @@ GroupDone:
                     NewCard.IsSwapped = True
                 End If
                 '增加提示
-                If Pair.Key = "其他" Then
-                    NewStack.Children.Add(New MyHint With {.Text = "由于版本信息更新缓慢，可能无法识别刚更新的 MC 版本。几天后即可正常识别。", .Theme = MyHint.Themes.Yellow, .Margin = New Thickness(5, 0, 0, 8)})
+                If Pair.Key = Lang("Modules.Resource.ResourceProject.068") Then
+                    NewStack.Children.Add(New MyHint With {.Text = Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.006"), .Theme = MyHint.Themes.Yellow, .Margin = New Thickness(5, 0, 0, 8)})
                 End If
             Next
             '如果只有一张卡片，展开第一张卡片
@@ -233,7 +233,7 @@ GroupDone:
             If Project.Types = ResourceTypes.ModOrDataPack AndAlso (TargetResourceType = ResourceTypes.Mod OrElse TargetResourceType = ResourceTypes.DataPack) Then
                 HintAlternative.Visibility = Visibility.Visible
                 HintAlternative.Text = If(TargetResourceType = ResourceTypes.Mod,
-                    "以下是该项目的 Mod 版本。点击这里查看其数据包版本。", "以下是该项目的数据包版本。点击这里查看其 Mod 版本。")
+                    Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.007"), Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.008"))
             Else
                 HintAlternative.Visibility = Visibility.Collapsed
             End If
@@ -261,7 +261,7 @@ GroupDone:
                 Return ResourceProject.Cache.ContainsKey(d)
             End Function).ToList
             '添加开头间隔
-            Stack.Children.Add(New TextBlock With {.Text = "前置资源", .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 2, 0, 5)})
+            Stack.Children.Add(New TextBlock With {.Text = Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.011"), .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 2, 0, 5)})
             '安全声明
             Stack.Children.Add(New MyHint With {.Text = ModDependency.SafetyNotice, .Theme = MyHint.Themes.Yellow, .Margin = New Thickness(5, 0, 12, 6)})
             '添加前置列表
@@ -270,7 +270,7 @@ GroupDone:
                 Stack.Children.Add(Item)
             Next
             '添加结尾间隔
-            Stack.Children.Add(New TextBlock With {.Text = "版本列表", .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 12, 0, 5)})
+            Stack.Children.Add(New TextBlock With {.Text = Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.012"), .FontSize = 14, .HorizontalAlignment = HorizontalAlignment.Left, .Margin = New Thickness(6, 12, 0, 5)})
         End If
         '实例化每个元素
         For Each Version In Versions
@@ -286,11 +286,11 @@ GroupDone:
     Private Function GetGroupedVersionName(Name As String, GroupedByDrop As Boolean, FoldOld As Boolean) As String
         Dim Drop = McVersion.VersionToDrop(Name)
         If Name Is Nothing Then
-            Return "其他"
+            Return Lang("Modules.Resource.ResourceProject.068")
         ElseIf Name.Contains("w") OrElse Drop = 209 Then
-            Return "快照版"
+            Return Lang("Modules.Minecraft.ModMinecraft.056")
         ElseIf Not McVersion.IsStandardFormat(Name) OrElse (FoldOld AndAlso Drop < 120) Then
-            Return "远古版"
+            Return Lang("Pages.PageDownload.PageDownloadInstall_xaml.006")
         ElseIf GroupedByDrop Then
             Return McVersion.DropToVersion(Drop)
         Else
@@ -340,17 +340,17 @@ GroupDone:
             Dim PackName As String = Project.TranslatedName.Replace(".zip", "").Replace(".rar", "").Replace(".mrpack", "").Replace("\", "＼").Replace("/", "／").Replace("|", "｜").Replace(":", "：").Replace("<", "＜").Replace(">", "＞").Replace("*", "＊").Replace("?", "？").Replace("""", "").Replace("： ", "：")
             Dim Validate As New ValidateFolderName(McFolderSelected & "versions")
             If Validate.Validate(PackName) <> "" Then PackName = ""
-            Dim InstanceName As String = MyMsgBoxInput("输入版本名称", "", PackName, New Collection(Of Validate) From {Validate})
+            Dim InstanceName As String = MyMsgBoxInput(Lang("Modules.Minecraft.ModModpack.024"), "", PackName, New Collection(Of Validate) From {Validate})
             If String.IsNullOrEmpty(InstanceName) Then Return
 
             '构造步骤加载器
             Dim Loaders As New List(Of LoaderBase)
             Dim Target As String = $"{McFolderSelected}versions\{InstanceName}\原始整合包.{If(Project.Platform = ResourcePlatforms.CurseForge, "zip", "mrpack")}"
             Dim LogoFileAddress As String = ResourceItem.PathLogo.ActualSource
-            Loaders.Add(New LoaderDownload("下载整合包文件", {
+            Loaders.Add(New LoaderDownload(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.016"), {
                 File.ToNetFile(Target, ResourceVersion.DownloadReason.Standalone, File.GameVersions.FirstOrDefault, File.ModLoaders)
             }) With {.ProgressWeight = 10, .Block = True})
-            Loaders.Add(New LoaderTask(Of Integer, Integer)("准备安装整合包",
+            Loaders.Add(New LoaderTask(Of Integer, Integer)(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.017"),
             Sub() ModpackInstall(Target, InstanceName, If(FileUtils.Exists(LogoFileAddress), LogoFileAddress, Nothing))) With {.ProgressWeight = 0.1})
 
             '启动
@@ -358,9 +358,9 @@ GroupDone:
             Sub(MyLoader)
                 Select Case MyLoader.State
                     Case LoadState.Failed
-                        Hint(MyLoader.Name & "失败：" & MyLoader.Error.GetDisplay(False), HintType.Red)
+                        Hint(MyLoader.Name & Lang("Pages.PageDownload.ModDownloadLib.212") & MyLoader.Error.GetDisplay(False), HintType.Red)
                     Case LoadState.Canceled
-                        Hint(MyLoader.Name & "已取消！", HintType.Blue)
+                        Hint(MyLoader.Name & Lang("Pages.PageDownload.ModDownloadLib.209"), HintType.Blue)
                     Case LoadState.Loading
                         Return '不重新加载版本列表
                 End Select
@@ -384,11 +384,11 @@ GroupDone:
             Try
                 Dim Desc As String = Nothing
                 Select Case File.ResourceType
-                    Case ResourceTypes.ModPack : Desc = "整合包"
+                    Case ResourceTypes.ModPack : Desc = Lang("Pages.PageDownload.PageDownloadLeft.003")
                     Case ResourceTypes.Mod : Desc = "Mod "
-                    Case ResourceTypes.ResourcePack : Desc = "资源包"
-                    Case ResourceTypes.Shader : Desc = "光影包"
-                    Case ResourceTypes.DataPack : Desc = "数据包"
+                    Case ResourceTypes.ResourcePack : Desc = Lang("Pages.PageDownload.PageDownloadLeft.004")
+                    Case ResourceTypes.Shader : Desc = Lang("Pages.PageDownload.PageDownloadLeft.005")
+                    Case ResourceTypes.DataPack : Desc = Lang("Modules.Resource.ResourceProject.048")
                 End Select
                 '确认默认保存位置
                 Dim DefaultFolder As String = Nothing
@@ -417,7 +417,7 @@ GroupDone:
                         If File.ResourceType = ResourceTypes.Mod OrElse File.ResourceType = ResourceTypes.DataPack Then
                             If Not File.GameVersions.Any( '判断是否有任何一个版本匹配
                             Function(FileVersion)
-                                Dim FileIsSnapshot As Boolean = FileVersion.Contains("预览版") OrElse Not FileVersion.Contains(".")
+                                Dim FileIsSnapshot As Boolean = FileVersion.Contains(Lang("Pages.PageDownload.PageDownloadInstall_xaml.005")) OrElse Not FileVersion.Contains(".")
                                 Dim InstanceIsSnapshot As Boolean = Instance.Version.VanillaName.Contains("snapshot") OrElse Not Instance.Version.VanillaName.Contains(".")
                                 If FileIsSnapshot <> InstanceIsSnapshot Then
                                     '只有一种是预览版
@@ -463,7 +463,7 @@ GroupDone:
                         '查找所有可能的版本
                         Dim NeedLoad As Boolean = McInstanceListLoader.State <> LoadState.Finished
                         If NeedLoad Then
-                            Hint("正在查找适合的游戏版本……")
+                            Hint(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.022"))
                             LoaderFolderRun(McInstanceListLoader, McFolderSelected, LoaderFolderRunType.ForceRun, MaxDepth:=1, ExtraPath:="versions\", WaitForExit:=True)
                         End If
                         Dim SuitableInstanceList = McInstanceList.Values.SelectMany(Function(l) l).Where(Function(v) IsInstanceSuitable(v)).
@@ -514,13 +514,13 @@ GroupDone:
                     Dim Ext As String = If(File.ResourceType = ResourceTypes.Mod,
                         If(PathUtils.GetExtension(File.FileName) = "litemod", "litemod", "jar"),
                         If(PathUtils.GetExtension(File.FileName) = "mrpack", "mrpack", "zip"))
-                    Target = Dialogs.SaveFile("选择保存位置", FileName, DefaultFolder, {(Ext, Desc & "文件")})
+                    Target = Dialogs.SaveFile(Lang("Modules.Minecraft.ModCrash.072"), FileName, DefaultFolder, {(Ext, Desc & Lang("Modules.Base.ModBase.005"))})
                     If Target Is Nothing Then Return
                     '构造步骤加载器
-                    Dim LoaderName As String = Desc & "下载：" & PathUtils.GetFileNameWithoutExtension(Target) & " "
+                    Dim LoaderName As String = Desc & Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.026") & PathUtils.GetFileNameWithoutExtension(Target) & " "
                     If Not PathUtils.IsSame(PathUtils.RemoveLastPart(Target), DefaultFolder) Then CachedFolder(File.ResourceType) = PathUtils.RemoveLastPart(Target)
                     Dim Loaders As New List(Of LoaderBase)
-                    Loaders.Add(New LoaderDownload("下载文件", {
+                    Loaders.Add(New LoaderDownload(Lang("Pages.PageDownload.Resource.PageDownloadCompDetail_xaml.027"), {
                         File.ToNetFile(Target, If(TargetResourceType = ResourceTypes.Any, ResourceVersion.DownloadReason.Dependency, ResourceVersion.DownloadReason.Standalone))
                     }) With {.ProgressWeight = 6, .Block = True})
                     '启动

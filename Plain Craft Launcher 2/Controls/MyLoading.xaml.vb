@@ -1,4 +1,4 @@
-Imports PCL.MyLoading
+﻿Imports PCL.MyLoading
 
 Public Class MyLoading
 
@@ -74,7 +74,7 @@ Public Class MyLoading
                 If TextErrorInherit AndAlso State.IsLoader Then
                     Dim Ex As Exception = CType(State, Object).Error
                     If Ex Is Nothing Then
-                        LabText.Text = "未知错误"
+                        LabText.Text = Lang("Controls.MyLoading_xaml.005")
                     Else
                         LabText.Text = Ex.GetDisplay(False)
                     End If

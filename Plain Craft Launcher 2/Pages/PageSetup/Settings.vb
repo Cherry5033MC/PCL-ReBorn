@@ -1,4 +1,4 @@
-Imports System.Security.Cryptography
+﻿Imports System.Security.Cryptography
 
 Public Class Settings
 
@@ -42,6 +42,8 @@ Public Class Settings
         New Setting("AiApiKey", "", Source:=Sources.Registry, Encrypted:=True),
         New Setting("AiModel", "", Source:=Sources.Registry),
         New Setting("AiModelList", "", Source:=Sources.Registry),
+        New Setting("UiLanguage", "auto", Source:=Sources.Registry),
+        New Setting("LanguagePackOrder", "[]", Source:=Sources.Registry),
         New Setting("CacheDrops", "", Source:=Sources.Registry),
         New Setting("CacheConfig", 0, Source:=Sources.Registry),
         New Setting("CacheExportConfig", "", Source:=Sources.Registry),
@@ -282,7 +284,7 @@ Public Class Settings
     ''' </summary>
     Public Shared Sub [Set](Key As String, Value As Object, Optional Instance As McInstance = Nothing)
         Dim Entry As Setting = Nothing
-        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
+        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException(Lang("Pages.PageSetup.Settings.007") & Key)
         Try
             '判断是否一致
             Value = CTypeDynamic(Value, Entry.Type)
@@ -303,8 +305,8 @@ Public Class Settings
     ''' </summary>
     Public Shared Sub SetSafe(Key As String, Value As Object, Optional Instance As McInstance = Nothing)
         Dim Entry As Setting = Nothing
-        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
-        If Entry.Encrypted Then Throw New InvalidOperationException("禁止写入加密设置项：" & Key)
+        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException(Lang("Pages.PageSetup.Settings.007") & Key)
+        If Entry.Encrypted Then Throw New InvalidOperationException(Lang("Pages.PageSetup.Settings.009") & Key)
         [Set](Key, Value, Instance)
     End Sub
 
@@ -313,7 +315,7 @@ Public Class Settings
     ''' </summary>
     Public Shared Function [Get](Key As String, Optional Instance As McInstance = Nothing)
         Dim Entry As Setting = Nothing
-        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
+        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException(Lang("Pages.PageSetup.Settings.007") & Key)
         Dim Value = Entry.GetCache(Instance)
         If Value IsNot Nothing Then Return Value
         '对部分设置强制赋值
@@ -372,8 +374,8 @@ Public Class Settings
     ''' </summary>
     Public Shared Function GetSafe(Key As String, Optional Instance As McInstance = Nothing)
         Dim Entry As Setting = Nothing
-        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
-        If Entry.Encrypted Then Throw New InvalidOperationException("禁止读取加密设置项：" & Key)
+        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException(Lang("Pages.PageSetup.Settings.007") & Key)
+        If Entry.Encrypted Then Throw New InvalidOperationException(Lang("Pages.PageSetup.Settings.013") & Key)
         Return [Get](Key, Instance)
     End Function
 
@@ -382,7 +384,7 @@ Public Class Settings
     ''' </summary>
     Public Shared Sub Reset(Key As String, Optional Instance As McInstance = Nothing)
         Dim Entry As Setting = Nothing
-        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException("未找到设置项：" & Key)
+        If Not Entries.TryGetValue(Key, Entry) Then Throw New KeyNotFoundException(Lang("Pages.PageSetup.Settings.007") & Key)
         Try
             '判断是否一致
             If Entry.GetCache(Instance) Is Nothing Then [Get](Key, Instance)

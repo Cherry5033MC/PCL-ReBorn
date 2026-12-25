@@ -1,4 +1,4 @@
-'提供不同的输入验证方法，名称以 Validate 开头
+﻿'提供不同的输入验证方法，名称以 Validate 开头
 Public Module ModValidate
 
     ''' <summary>
@@ -48,7 +48,7 @@ Public Class ValidateNullOrEmpty
     Public Sub New()
     End Sub
     Public Overrides Function Validate(Str As String) As String
-        If IsNothing(Str) OrElse String.IsNullOrEmpty(Str) Then Return "输入内容不能为空！"
+        If IsNothing(Str) OrElse String.IsNullOrEmpty(Str) Then Return Lang("Modules.Base.ModValidate.001")
         Return ""
     End Function
 End Class
@@ -61,7 +61,7 @@ Public Class ValidateNullOrWhiteSpace
     Public Sub New()
     End Sub
     Public Overrides Function Validate(Str As String) As String
-        If IsNothing(Str) OrElse String.IsNullOrWhiteSpace(Str) Then Return "输入内容不能为空！"
+        If IsNothing(Str) OrElse String.IsNullOrWhiteSpace(Str) Then Return Lang("Modules.Base.ModValidate.001")
         Return ""
     End Function
 End Class
@@ -108,7 +108,7 @@ Public Class ValidateHttp
     End Sub '用于 XAML 初始化
     Public Overrides Function Validate(Str As String) As String
         If Str.EndsWithF("/") Then Str = Str.Substring(0, Str.Length - 1)
-        If Not Str.RegexCheck("^(http[s]?)\://") Then Return "输入的网址无效！"
+        If Not Str.RegexCheck("^(http[s]?)\://") Then Return Lang("Modules.Base.ModValidate.003")
         Return ""
     End Function
 End Class
@@ -127,11 +127,11 @@ Public Class ValidateInteger
         Me.Max = Max
     End Sub
     Public Overrides Function Validate(Str As String) As String
-        If Str.Length > 9 Then Return "请输入一个大小合理的数字！"
+        If Str.Length > 9 Then Return Lang("Modules.Base.ModValidate.004")
         Dim Valed As Integer
-        If Not Integer.TryParse(Str, Valed) Then Return "请输入一个整数！"
-        If Valed > Max Then Return "不可超过 " & Max & "！"
-        If Valed < Min Then Return "不可低于 " & Min & "！"
+        If Not Integer.TryParse(Str, Valed) Then Return Lang("Modules.Base.ModValidate.005")
+        If Valed > Max Then Return Lang("Modules.Base.ModValidate.006") & Max & "！"
+        If Valed < Min Then Return Lang("Modules.Base.ModValidate.007") & Min & "！"
         Return ""
     End Function
 End Class
@@ -165,7 +165,7 @@ Public Class ValidateExcept
     Public Property Excepts As New ObjectModel.Collection(Of String)
     Public Property ErrorMessage As String
     Public Sub New()
-        ErrorMessage = "输入内容不能包含 %"
+        ErrorMessage = Lang("Modules.Base.ModValidate.011")
     End Sub '用于 XAML 初始化
     Public Sub New(Excepts As ObjectModel.Collection(Of String), Optional ErrorMessage As String = "输入内容不能包含 %")
         Me.Excepts = Excepts
@@ -277,21 +277,21 @@ Public Class ValidateFolderName
             Dim LengthCheck As String = New ValidateNullOrWhiteSpace().Validate(Str)
             If LengthCheck <> "" Then Return LengthCheck
             '检查空格
-            If Str.StartsWithF(" ") Then Return "文件夹名不能以空格开头！"
-            If Str.EndsWithF(" ") Then Return "文件夹名不能以空格结尾！"
+            If Str.StartsWithF(" ") Then Return Lang("Modules.Base.ModValidate.014")
+            If Str.EndsWithF(" ") Then Return Lang("Modules.Base.ModValidate.015")
             '检查长度
             LengthCheck = New ValidateLength(1, 100).Validate(Str)
             If LengthCheck <> "" Then Return LengthCheck
             '检查尾部小数点
-            If Str.EndsWithF(".") Then Return "文件夹名不能以小数点结尾！"
+            If Str.EndsWithF(".") Then Return Lang("Modules.Base.ModValidate.016")
             '检查特殊字符
-            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), "文件夹名不可包含 % 字符！").Validate(Str)
+            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), Lang("Modules.Base.ModValidate.017")).Validate(Str)
             If CharactCheck <> "" Then Return CharactCheck
             '检查特殊字符串
-            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, "文件夹名不可为 %！", True).Validate(Str)
+            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, Lang("Modules.Base.ModValidate.018"), True).Validate(Str)
             If InvalidStrCheck <> "" Then Return InvalidStrCheck
             '检查 NTFS 8.3 文件名（#4505）
-            If Str.RegexCheck(".{2,}~\d") Then Return "文件夹名不能包含这一特殊格式！"
+            If Str.RegexCheck(".{2,}~\d") Then Return Lang("Modules.Base.ModValidate.019")
             '检查文件夹重名
             Dim Arr As New List(Of String)
             Dim folderName As String
@@ -301,12 +301,12 @@ Public Class ValidateFolderName
                     If IgnoreList Is Nothing OrElse Not IgnoreList.Contains(folderName, StringComparer.OrdinalIgnoreCase) Then Arr.Add(folderName)
                 Next
             End If
-            Dim SameNameCheck = New ValidateExceptSame(Arr, "不可与现有文件夹重名！", True).Validate(Str)
+            Dim SameNameCheck = New ValidateExceptSame(Arr, Lang("Modules.Base.ModValidate.020"), True).Validate(Str)
             If Not SameNameCheck = "" Then Return SameNameCheck
             Return ""
         Catch ex As Exception
             Logger.Warn(ex, "检查文件夹名出错")
-            Return "错误：" & ex.Message
+            Return Lang("Modules.Base.ModValidate.022") & ex.Message
         End Try
     End Function
 End Class
@@ -334,27 +334,27 @@ Public Class ValidateFileName
             Dim LengthCheck As String = New ValidateNullOrWhiteSpace().Validate(Str)
             If Not LengthCheck = "" Then Return LengthCheck
             '检查空格
-            If Str.StartsWithF(" ") Then Return "文件名不能以空格开头！"
-            If Str.EndsWithF(" ") Then Return "文件名不能以空格结尾！"
+            If Str.StartsWithF(" ") Then Return Lang("Modules.Base.ModValidate.023")
+            If Str.EndsWithF(" ") Then Return Lang("Modules.Base.ModValidate.024")
             '检查长度
             LengthCheck = New ValidateLength(1, 253).Validate(Str & If(ParentFolder, ""))
             If LengthCheck <> "" Then Return LengthCheck
             '检查尾部小数点
-            If Str.EndsWithF(".") Then Return "文件名不能以小数点结尾！"
+            If Str.EndsWithF(".") Then Return Lang("Modules.Base.ModValidate.025")
             '检查特殊字符
-            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), "文件名不可包含 % 字符！").Validate(Str)
+            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), Lang("Modules.Base.ModValidate.026")).Validate(Str)
             If CharactCheck <> "" Then Return CharactCheck
             '检查特殊字符串
-            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, "文件名不可为 %！", True).Validate(Str)
+            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, Lang("Modules.Base.ModValidate.027"), True).Validate(Str)
             If InvalidStrCheck <> "" Then Return InvalidStrCheck
             '检查 NTFS 8.3 文件名（#4505）
-            If Str.RegexCheck(".{2,}~\d") Then Return "文件名不能包含这一特殊格式！"
+            If Str.RegexCheck(".{2,}~\d") Then Return Lang("Modules.Base.ModValidate.028")
             '检查文件重名
             If ParentFolder IsNot Nothing Then
                 Dim DirInfo = DirectoryUtils.GetInfo(ParentFolder)
                 If DirInfo.Exists Then
                     Dim SameNameCheck = New ValidateExceptSame(DirInfo.EnumerateFiles("*").Select(Function(f) f.Name),
-                                                               "不可与现有文件重名！", IgnoreCase).Validate(Str)
+                                                               Lang("Modules.Base.ModValidate.029"), IgnoreCase).Validate(Str)
                     If Not SameNameCheck = "" Then Return SameNameCheck
                 Else
                     If RequireParentFolderExists Then Return $"父文件夹不存在：{ParentFolder}"
@@ -363,7 +363,7 @@ Public Class ValidateFileName
             Return ""
         Catch ex As Exception
             Logger.Warn(ex, "检查文件名出错")
-            Return "错误：" & ex.Message
+            Return Lang("Modules.Base.ModValidate.022") & ex.Message
         End Try
     End Function
 End Class
@@ -399,24 +399,24 @@ Public Class ValidateFolderPath
             If Str.Upper = DriveName Then Return ""
             If Str.StartsWithF(DriveName, True) Then GoTo Fin
         Next
-        Return "文件夹路径头存在错误！"
+        Return Lang("Modules.Base.ModValidate.033")
 Fin:
         '对首层以外的路径检查
         For i = If(Str.StartsWithF("\\Mac\"), 2, 1) To Str.Split("\").Count - 1
             Dim SubStr As String = Str.Split("\")(i)
             '检查是否为空
             Dim SubLengthCheck As String = New ValidateNullOrWhiteSpace().Validate(SubStr)
-            If Not SubLengthCheck = "" Then Return "文件夹路径存在错误！"
+            If Not SubLengthCheck = "" Then Return Lang("Modules.Base.ModValidate.034")
             '检查特殊字符
-            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), "路径中存在无效字符！").Validate(SubStr)
+            Dim CharactCheck As String = New ValidateExcept(Path.GetInvalidFileNameChars() & If(UseMinecraftCharCheck, "!;", ""), Lang("Modules.Base.ModValidate.035")).Validate(SubStr)
             If Not CharactCheck = "" Then Return CharactCheck
             '检查头部空格
-            If SubStr.StartsWithF(" ") Then Return "文件夹名不能以空格开头！"
-            If SubStr.EndsWithF(" ") Then Return "文件夹名不能以空格结尾！"
+            If SubStr.StartsWithF(" ") Then Return Lang("Modules.Base.ModValidate.014")
+            If SubStr.EndsWithF(" ") Then Return Lang("Modules.Base.ModValidate.015")
             '检查尾部小数点
-            If SubStr.EndsWithF(".") Then Return "文件夹名不能以小数点结尾！"
+            If SubStr.EndsWithF(".") Then Return Lang("Modules.Base.ModValidate.016")
             '检查特殊字符串
-            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, "文件夹名不可为 %！").Validate(SubStr)
+            Dim InvalidStrCheck As String = New ValidateExceptSame({"CON", "PRN", "AUX", "CLOCK$", "NUL", "COM0", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT0", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"}, Lang("Modules.Base.ModValidate.018")).Validate(SubStr)
             If Not InvalidStrCheck = "" Then Return InvalidStrCheck
         Next
         Return ""

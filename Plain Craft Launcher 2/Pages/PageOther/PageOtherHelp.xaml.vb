@@ -1,4 +1,4 @@
-Public Class PageOtherHelp
+﻿Public Class PageOtherHelp
     Implements IRefreshable
 
 #Region "初始化"
@@ -34,9 +34,9 @@ Public Class PageOtherHelp
                 Next
             Next
             '将指南页面置顶
-            If Types.Contains("指南") Then
-                Types.Remove("指南")
-                Types.Insert(0, "指南")
+            If Types.Contains(Lang("Pages.PageOther.PageOtherHelp_xaml.001")) Then
+                Types.Remove(Lang("Pages.PageOther.PageOtherHelp_xaml.001"))
+                Types.Insert(0, Lang("Pages.PageOther.PageOtherHelp_xaml.001"))
             End If
             '转化为 UI
             For Each Type As String In Types
@@ -53,7 +53,7 @@ Public Class PageOtherHelp
                 NewCard.Children.Add(NewStack)
                 NewCard.SwapControl = NewStack
                 NewCard.SetContentBuilder(TypeItems, Function(Entry) Entry.ToListItem)
-                If Type = "指南" Then
+                If Type = Lang("Pages.PageOther.PageOtherHelp_xaml.001") Then
                     NewCard.BuildContent()
                 Else
                     NewCard.IsSwapped = True
@@ -148,13 +148,13 @@ Public Class PageOtherHelp
             Dim SearchResult = Search(QueryList, SearchBox.Text, MaxBlurCount:=5, MinBlurSimilarity:=0.08)
             PanSearchList.Children.Clear()
             If Not SearchResult.Any() Then
-                PanSearch.Title = "无搜索结果"
+                PanSearch.Title = Lang("Pages.PageOther.PageOtherHelp_xaml.005")
                 PanSearchList.Visibility = Visibility.Collapsed
             Else
-                PanSearch.Title = "搜索结果"
+                PanSearch.Title = Lang("Pages.PageInstance.PageInstanceMod_xaml.008")
                 For Each Result In SearchResult
                     Dim Item = Result.Item.ToListItem
-                    If ModeDebug Then Item.Info = If(Result.AbsoluteRight, "完全匹配，", "") & "相似度：" & Math.Round(Result.Similarity, 3) & "，" & Item.Info
+                    If ModeDebug Then Item.Info = If(Result.AbsoluteRight, Lang("Pages.PageOther.PageOtherHelp_xaml.006"), "") & Lang("Pages.PageOther.PageOtherHelp_xaml.007") & Math.Round(Result.Similarity, 3) & "，" & Item.Info
                     PanSearchList.Children.Add(Item)
                 Next
                 PanSearchList.Visibility = Visibility.Visible

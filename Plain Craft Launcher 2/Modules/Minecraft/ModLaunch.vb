@@ -1,4 +1,4 @@
-Public Module ModLaunch
+﻿Public Module ModLaunch
 
 #Region "开始"
 
@@ -31,14 +31,14 @@ Public Module ModLaunch
     Public Function McLaunchStart(Optional Options As McLaunchOptions = Nothing) As Boolean
         CurrentLaunchOptions = If(Options, New McLaunchOptions)
         '预检查
-        If Not RunInUi() Then Throw New Exception("McLaunchStart 必须在 UI 线程调用！")
+        If Not RunInUi() Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.002"))
         If McLaunchLoader.State = LoadState.Loading Then
-            Hint("已有游戏正在启动中！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModLaunch.003"), HintType.Red)
             Return False
         End If
         '强制切换需要启动的版本
         If CurrentLaunchOptions.Instance IsNot Nothing AndAlso McInstanceSelected <> CurrentLaunchOptions.Instance Then
-            McLaunchLog("在启动前切换到版本 " & CurrentLaunchOptions.Instance.Name)
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.004") & CurrentLaunchOptions.Instance.Name)
             '检查版本是否存在
             Try
                 CurrentLaunchOptions.Instance.GetJsonPath()
@@ -109,7 +109,7 @@ Public Module ModLaunch
         '预检测（预检测的错误将直接抛出）
         Try
             McLaunchPrecheck()
-            McLaunchLog("预检测已通过")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.008"))
         Catch ex As Exception
             If Not ex.IsCanceled Then Hint(ex.Message, HintType.Red)
             Throw
@@ -120,30 +120,30 @@ Public Module ModLaunch
         Try
             '构造主加载器
             Dim Loaders As New List(Of LoaderBase) From {
-                New LoaderTask(Of Integer, Integer)("获取 Java", AddressOf McLaunchJava) With {.ProgressWeight = 4, .Block = False},
+                New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.009"), AddressOf McLaunchJava) With {.ProgressWeight = 4, .Block = False},
                 McLoginLoader, '.ProgressWeight = 15, .Block = False
-                New LoaderCombo(Of String)("补全文件", DlClientFix(McInstanceSelected, False, True)) With {.ProgressWeight = 15, .Show = False},
-                New LoaderTask(Of String, Integer)("获取启动参数", AddressOf McLaunchArgumentMain) With {.ProgressWeight = 2},
-                New LoaderTask(Of Integer, Integer)("解压文件", AddressOf McLaunchNatives) With {.ProgressWeight = 2},
-                New LoaderTask(Of Integer, Integer)("预启动处理", AddressOf McLaunchPrerun) With {.ProgressWeight = 1},
-                New LoaderTask(Of Integer, Integer)("执行自定义命令", AddressOf McLaunchCustom) With {.ProgressWeight = 1},
-                New LoaderTask(Of Integer, Process)("启动进程", AddressOf McLaunchRun) With {.ProgressWeight = 2},
-                New LoaderTask(Of Process, Integer)("等待游戏窗口出现", AddressOf McLaunchWait) With {.ProgressWeight = 1},
-                New LoaderTask(Of Integer, Integer)("结束处理", AddressOf McLaunchEnd) With {.ProgressWeight = 1}
+                New LoaderCombo(Of String)(Lang("Modules.Minecraft.ModLaunch.010"), DlClientFix(McInstanceSelected, False, True)) With {.ProgressWeight = 15, .Show = False},
+                New LoaderTask(Of String, Integer)(Lang("Modules.Minecraft.ModLaunch.011"), AddressOf McLaunchArgumentMain) With {.ProgressWeight = 2},
+                New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.012"), AddressOf McLaunchNatives) With {.ProgressWeight = 2},
+                New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.013"), AddressOf McLaunchPrerun) With {.ProgressWeight = 1},
+                New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.014"), AddressOf McLaunchCustom) With {.ProgressWeight = 1},
+                New LoaderTask(Of Integer, Process)(Lang("Modules.Minecraft.ModLaunch.015"), AddressOf McLaunchRun) With {.ProgressWeight = 2},
+                New LoaderTask(Of Process, Integer)(Lang("Modules.Minecraft.ModLaunch.016"), AddressOf McLaunchWait) With {.ProgressWeight = 1},
+                New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.017"), AddressOf McLaunchEnd) With {.ProgressWeight = 1}
             }
             '内存优化
             Select Case Settings.Get(Of Integer)("VersionRamOptimize", Instance:=McInstanceSelected)
                 Case 0 '全局
                     If Settings.Get(Of Boolean)("LaunchArgumentRam") Then '使用全局设置
                         CType(Loaders(2), LoaderCombo(Of String)).Block = False
-                        Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
+                        Loaders.Insert(3, New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.018"), AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
                     End If
                 Case 1 '开启
                     CType(Loaders(2), LoaderCombo(Of String)).Block = False
-                    Loaders.Insert(3, New LoaderTask(Of Integer, Integer)("内存优化", AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
+                    Loaders.Insert(3, New LoaderTask(Of Integer, Integer)(Lang("Modules.Minecraft.ModLaunch.018"), AddressOf McLaunchMemoryOptimize) With {.ProgressWeight = 30})
                 Case 2 '关闭
             End Select
-            Dim LaunchLoader As New LoaderCombo(Of Object)("Minecraft 启动", Loaders) With {.Show = False}
+            Dim LaunchLoader As New LoaderCombo(Of Object)(Lang("Modules.Minecraft.ModLaunch.019"), Loaders) With {.Show = False}
             If McLoginLoader.State = LoadState.Finished Then McLoginLoader.State = LoadState.Waiting '要求重启登录主加载器，它会自行决定是否启动副加载器
             '等待加载器执行并更新 UI
             McLaunchLoaderReal = LaunchLoader
@@ -159,23 +159,23 @@ Public Module ModLaunch
             '成功与失败处理
             Select Case LaunchLoader.State
                 Case LoadState.Finished
-                    Hint(McInstanceSelected.Name & " 启动成功！", HintType.Green)
+                    Hint(McInstanceSelected.Name & Lang("Modules.Minecraft.ModLaunch.020"), HintType.Green)
                     '上报
                     If Not IsSavingBatch Then
-                        Telemetry("Minecraft 启动成功",
+                        Telemetry(Lang("Modules.Minecraft.ModLaunch.021"),
                               "Version", McInstanceSelected.VersionDisplayName,
                               "LoginType", Settings.Get(Of McLoginType)("LoginType").ToString)
                     End If
                 Case LoadState.Canceled
                     If CanceledHint Is Nothing Then
-                        Hint(If(IsSavingBatch, "已取消导出启动脚本！", "已取消启动！"), HintType.Blue)
+                        Hint(If(IsSavingBatch, Lang("Modules.Minecraft.ModLaunch.022"), Lang("Modules.Minecraft.ModLaunch.023")), HintType.Blue)
                     Else
                         Hint(CanceledHint, HintType.Green)
                     End If
                 Case LoadState.Failed
                     Throw LaunchLoader.Error
                 Case Else
-                    Throw New Exception("错误的状态改变：" & LaunchLoader.State.ToString())
+                    Throw New Exception(Lang("Modules.Minecraft.ModLaunch.024") & LaunchLoader.State.ToString())
             End Select
         Catch ex As Exception
             ex.ThrowIfCanceled()
@@ -183,7 +183,7 @@ Public Module ModLaunch
 NextInner:
             If CurrentEx.Message.StartsWithF("$") Then
                 '若有以 $ 开头的错误信息，则以此为准显示提示
-                MyMsgBox(CurrentEx.Message.TrimStart("$"), If(IsSavingBatch, "导出启动脚本失败", "启动失败"))
+                MyMsgBox(CurrentEx.Message.TrimStart("$"), If(IsSavingBatch, Lang("Modules.Minecraft.ModLaunch.025"), Lang("Modules.Minecraft.ModLaunch.026")))
                 Throw
             ElseIf CurrentEx.InnerException IsNot Nothing Then
                 '检查下一级错误
@@ -191,11 +191,11 @@ NextInner:
                 GoTo NextInner
             Else
                 '没有特殊处理过的错误信息
-                McLaunchLog("错误：" & ex.GetDisplay(True))
+                McLaunchLog(Lang("Modules.Base.ModValidate.022") & ex.GetDisplay(True))
                 Logger.Error(ex, If(IsSavingBatch, "导出启动脚本失败", "Minecraft 启动失败"), LogBehavior.Alert)
                 '上报
                 If Not IsSavingBatch Then
-                    Telemetry("Minecraft 启动失败",
+                    Telemetry(Lang("Modules.Minecraft.ModLaunch.027"),
                               "Version", McInstanceSelected.VersionDisplayName,
                               "LoginType", Settings.Get(Of McLoginType)("LoginType").ToString,
                               "Exception", FilterUserName(FilterAccessToken(ex.GetDisplay(True), "*"), "*"))
@@ -210,7 +210,7 @@ NextInner:
 #Region "内存优化"
 
     Private Sub McLaunchMemoryOptimize(Loader As LoaderTask(Of Integer, Integer))
-        McLaunchLog("内存优化开始")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.028"))
         Dim Finished As Boolean = False
         RunInNewThread(
         Sub()
@@ -234,12 +234,12 @@ NextInner:
     Private Sub McLaunchPrecheck()
         If Settings.Get(Of Boolean)("SystemDebugDelay") Then Thread.Sleep(RandomInteger(100, 2000))
         '检查路径
-        If McInstanceSelected.PathIndie.Contains("!") OrElse McInstanceSelected.PathIndie.Contains(";") Then Throw New Exception("游戏路径中不可包含 ! 或 ;（" & McInstanceSelected.PathIndie & "）")
-        If McInstanceSelected.PathVersion.Contains("!") OrElse McInstanceSelected.PathVersion.Contains(";") Then Throw New Exception("游戏路径中不可包含 ! 或 ;（" & McInstanceSelected.PathVersion & "）")
+        If McInstanceSelected.PathIndie.Contains("!") OrElse McInstanceSelected.PathIndie.Contains(";") Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.030") & McInstanceSelected.PathIndie & "）")
+        If McInstanceSelected.PathVersion.Contains("!") OrElse McInstanceSelected.PathVersion.Contains(";") Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.030") & McInstanceSelected.PathVersion & "）")
         '检查版本
-        If McInstanceSelected Is Nothing Then Throw New Exception("未选择 Minecraft 版本！")
+        If McInstanceSelected Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.031"))
         McInstanceSelected.Load()
-        If McInstanceSelected.State = McInstance.McInstanceState.Error Then Throw New Exception("Minecraft 存在问题：" & McInstanceSelected.Info)
+        If McInstanceSelected.State = McInstance.McInstanceState.Error Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.032") & McInstanceSelected.Info)
         '检查输入信息
         Dim CheckResult As String = ""
         RunInUiWait(Sub() CheckResult = McLoginAble(McLoginInput()))
@@ -250,10 +250,10 @@ NextInner:
             Sub()
                 Select Case Settings.Get(Of Integer)("SystemLaunchCount")
                     Case 10, 20, 40, 60, 80, 100, 120, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 900, 1000, 1200, 1400, 1600, 1800, 2000
-                        If MyMsgBox("PCL 已经为你启动了 " & Settings.Get(Of Integer)("SystemLaunchCount") & " 次游戏啦！" & vbCrLf &
-                                    "如果 PCL 还算好用的话，能不能考虑赞助一下 PCL……" & vbCrLf &
-                                    "如果没有大家的支持，PCL 很难在免费、无任何广告的情况下维持数年的更新（磕头）……！",
-                                    Settings.Get(Of Integer)("SystemLaunchCount") & " 次启动！", "支持 PCL！", "但是我拒绝") = 1 Then
+                        If MyMsgBox(Lang("Modules.Minecraft.ModLaunch.033") & Settings.Get(Of Integer)("SystemLaunchCount") & Lang("Modules.Minecraft.ModLaunch.034") & vbCrLf &
+                                    Lang("Modules.Minecraft.ModLaunch.035") & vbCrLf &
+                                    Lang("Modules.Minecraft.ModLaunch.036"),
+                                    Settings.Get(Of Integer)("SystemLaunchCount") & Lang("Modules.Minecraft.ModLaunch.037"), Lang("Modules.Minecraft.ModLaunch.038"), Lang("Modules.Minecraft.ModLaunch.039")) = 1 Then
                             OpenWebsite("https://meloong.com/afd/a/LTCat")
                         End If
                 End Select
@@ -267,19 +267,19 @@ NextInner:
                 Sub()
                     Select Case Settings.Get(Of Integer)("SystemLaunchCount")
                         Case 3, 8, 15, 30, 50, 70, 90, 110, 130, 180, 220, 280, 330, 380, 450, 550, 660, 750, 880, 950, 1100, 1300, 1500, 1700, 1900
-                            If MyMsgBox("你已经启动了 " & Settings.Get(Of Integer)("SystemLaunchCount") & " 次 Minecraft 啦！" & vbCrLf &
-                                "如果觉得 Minecraft 还不错，可以购买正版支持一下，毕竟开发游戏也真的很不容易……不要一直白嫖啦。" & vbCrLf & vbCrLf &
-                                "在登录一次正版账号后，就不会再出现这个提示了！",
-                                "考虑一下正版？", "支持正版游戏！", "下次一定") = 1 Then
+                            If MyMsgBox(Lang("Modules.Minecraft.ModLaunch.040") & Settings.Get(Of Integer)("SystemLaunchCount") & Lang("Modules.Minecraft.ModLaunch.041") & vbCrLf &
+                                Lang("Modules.Minecraft.ModLaunch.042") & vbCrLf & vbCrLf &
+                                Lang("Modules.Minecraft.ModLaunch.043"),
+                                Lang("Modules.Minecraft.ModLaunch.044"), Lang("Modules.Minecraft.ModLaunch.045"), Lang("Modules.Minecraft.ModLaunch.046")) = 1 Then
                                 OpenWebsite("https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj")
                             End If
                     End Select
                 End Sub, "Buy Minecraft")
             ElseIf Settings.Get(Of McLoginType)("LoginType") = McLoginType.Legacy Then
-                Select Case MyMsgBox("你必须先登录正版账号，才能进行离线登录！", "正版验证", "购买正版", "试玩", "返回",
+                Select Case MyMsgBox(Lang("Modules.Minecraft.ModLaunch.047"), Lang("Modules.Minecraft.ModLaunch.048"), Lang("Modules.Minecraft.ModLaunch.049"), Lang("Modules.Minecraft.ModLaunch.050"), Lang("Modules.Minecraft.ModLaunch.051"),
                     Button1Action:=Sub() OpenWebsite("https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj"))
                     Case 2
-                        Hint("游戏将以试玩模式启动！", HintType.Red)
+                        Hint(Lang("Modules.Minecraft.ModLaunch.052"), HintType.Red)
                         CurrentLaunchOptions.ExtraGameArgs.Add("--demo")
                     Case 3
                         Throw New OperationCanceledException
@@ -450,7 +450,7 @@ NextInner:
                     Return ""
                 End If
             Case Else
-                Return "未知的登录方式"
+                Return Lang("Modules.Minecraft.ModLaunch.054")
         End Select
     End Function
     ''' <summary>
@@ -467,12 +467,12 @@ NextInner:
             Case McLoginType.Auth
                 Return PageLoginAuth.IsVaild(LoginData)
             Case Else
-                Return "未知的登录方式"
+                Return Lang("Modules.Minecraft.ModLaunch.054")
         End Select
     End Function
 
     '登录主模块加载器
-    Public McLoginLoader As New LoaderTask(Of McLoginData, McLoginResult)("登录", AddressOf McLoginStart, AddressOf McLoginInput, ThreadPriority.BelowNormal) With
+    Public McLoginLoader As New LoaderTask(Of McLoginData, McLoginResult)(Lang("Modules.Minecraft.ModLaunch.055"), AddressOf McLoginStart, AddressOf McLoginInput, ThreadPriority.BelowNormal) With
         {.ReloadTimeout = 1, .ProgressWeight = 15, .Block = False}
     Public Function McLoginInput() As McLoginData
         Dim LoginData As McLoginData = Nothing
@@ -506,7 +506,7 @@ NextInner:
         End Try
     End Function
     Private Sub McLoginStart(Data As LoaderTask(Of McLoginData, McLoginResult))
-        McLaunchLog("登录加载已开始")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.057"))
         '校验登录信息
         Dim CheckResult As String = McLoginAble(Data.Input)
         If Not CheckResult = "" Then Throw New ArgumentException(CheckResult)
@@ -526,7 +526,7 @@ NextInner:
         Loader.WaitForExit(Data.Input, McLoginLoader, Data.IsForceRestarting)
         Data.Output = CType(Loader, Object).Output
         RunInUi(Sub() FrmLaunchLeft.RefreshPage(True, False)) '刷新自动填充列表
-        McLaunchLog("登录加载已结束")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.058"))
     End Sub
 
 #End Region
@@ -542,7 +542,7 @@ NextInner:
     Private Sub McLoginMsStart(Data As LoaderTask(Of McLoginMs, McLoginResult))
         Dim Input As McLoginMs = Data.Input
         Dim LogUsername As String = Input.UserName
-        McLaunchLog("登录方式：正版（" & If(LogUsername = "", "尚未登录", LogUsername) & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.060") & If(LogUsername = "", Lang("Modules.Minecraft.ModLaunch.061"), LogUsername) & "）")
         Data.Progress = 0.05
         '检查是否已经登录完成
         Dim ExpiresAt = Settings.Get(Of Long)("CacheMsV2Expires")
@@ -556,7 +556,7 @@ NextInner:
                 .ClientToken = Settings.Get(Of String)("CacheMsV2Uuid"),
                 .ProfileJson = Settings.Get(Of String)("CacheMsV2ProfileJson")
             }
-            McLaunchLog("无需登录，AccessToken 尚未过期")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.062"))
             GoTo SkipLogin
         End If
         '尝试登录
@@ -606,12 +606,12 @@ Relogin:
 SkipLogin:
         McLaunchLog($"微软登录结束，AccessToken 将在 {DateTimeOffset.FromUnixTimeSeconds(ExpiresAt).LocalDateTime} 过期")
         Settings.Set("HintBuy", True) '关闭正版购买提示
-        If ThemeUnlock(10, False) Then MyMsgBox("感谢你对正版游戏的支持！" & vbCrLf & "隐藏主题 跳票红 已解锁！", "提示")
+        If ThemeUnlock(10, False) Then MyMsgBox(Lang("Modules.Minecraft.ModLaunch.064") & vbCrLf & Lang("Modules.Minecraft.ModLaunch.065"), Lang("FormMain_xaml.028"))
     End Sub
     Private Sub McLoginServerStart(Data As LoaderTask(Of McLoginServer, McLoginResult))
         Dim Input As McLoginServer = Data.Input
         Dim NeedRefresh As Boolean = False, WasRefreshed As Boolean = False
-        McLaunchLog("登录方式：" & Input.Description)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.066") & Input.Description)
         Data.Progress = 0.05
         '尝试登录
         If (Not Data.Input.ForceReselectProfile) AndAlso
@@ -628,7 +628,7 @@ SkipLogin:
                 GoTo LoginFinish
             Catch ex As Exception
                 Logger.Warn(ex, "验证登录失败")
-                If ex.IsBadNetwork Then Throw New Exception("$登录失败：你的网络环境不佳，导致难以连接到海外服务器。" & vbCrLf & "请稍后再试，或使用加速器、VPN 改善网络环境。")
+                If ex.IsBadNetwork Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.068") & vbCrLf & Lang("Modules.Minecraft.ModLaunch.069"))
             End Try
             Data.Progress = 0.25
             '尝试刷新登录
@@ -638,8 +638,8 @@ Refresh:
                 McLoginRequestRefresh(Data, NeedRefresh)
                 GoTo LoginFinish
             Catch ex As Exception
-                McLaunchLog("刷新登录失败：" & ex.GetDisplay(True))
-                If WasRefreshed Then Throw New Exception("二轮刷新登录失败", ex)
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.070") & ex.GetDisplay(True))
+                If WasRefreshed Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.071"), ex)
             End Try
             Data.Progress = If(NeedRefresh, 0.85, 0.45)
         End If
@@ -648,11 +648,11 @@ Refresh:
             If Data.IsCanceled Then Throw New OperationCanceledException
             NeedRefresh = McLoginRequestLogin(Data)
         Catch ex As Exception
-            McLaunchLog("登录失败：" & ex.GetDisplay(True))
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.072") & ex.GetDisplay(True))
             Throw
         End Try
         If NeedRefresh Then
-            McLaunchLog("重新进行刷新登录")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.073"))
             WasRefreshed = True
             Data.Progress = 0.65
             GoTo Refresh
@@ -684,7 +684,7 @@ LoginFinish:
     End Sub
     Private Sub McLoginLegacyStart(Data As LoaderTask(Of McLoginLegacy, McLoginResult))
         Dim Input As McLoginLegacy = Data.Input
-        McLaunchLog("登录方式：离线（" & Input.UserName & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.075") & Input.UserName & "）")
         Data.Progress = 0.1
         With Data.Output
             .Name = Input.UserName
@@ -704,7 +704,7 @@ LoginFinish:
 
     'Server 登录：三种验证方式的请求
     Private Sub McLoginRequestValidate(ByRef Data As LoaderTask(Of McLoginServer, McLoginResult))
-        McLaunchLog("验证登录开始（Validate, " & Data.Input.Token & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.076") & Data.Input.Token & "）")
         '提前缓存信息，否则如果在登录请求过程中退出登录，设置项目会被清空，导致输出存在空值
         Dim AccessToken As String = Settings.Get(Of String)("Cache" & Data.Input.Token & "Access")
         Dim ClientToken As String = Settings.Get(Of String)("Cache" & Data.Input.Token & "Client")
@@ -725,10 +725,10 @@ LoginFinish:
         Data.Output.Name = Name
         Data.Output.Type = Data.Input.Token
         '不更改缓存，直接结束
-        McLaunchLog("验证登录成功（Validate, " & Data.Input.Token & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.077") & Data.Input.Token & "）")
     End Sub
     Private Sub McLoginRequestRefresh(ByRef Data As LoaderTask(Of McLoginServer, McLoginResult), RequestUser As Boolean)
-        McLaunchLog("刷新登录开始（Refresh, " & Data.Input.Token & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.078") & Data.Input.Token & "）")
         Dim LoginJson As JObject = NetRequestByClientRetry(
                Data.Input.BaseUrl & "/refresh", HttpMethod.Post,
                Content:=New JObject(
@@ -742,7 +742,7 @@ LoginFinish:
                Headers:={{"Accept-Language", "zh-CN"}},
                ContentType:="application/json; charset=utf-8", RequireJson:=True).DeserializeJson()
         '将登录结果输出
-        If LoginJson("selectedProfile") Is Nothing Then Throw New Exception("选择的角色 " & Settings.Get(Of String)("Cache" & Data.Input.Token & "Name") & " 无效！")
+        If LoginJson("selectedProfile") Is Nothing Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.079") & Settings.Get(Of String)("Cache" & Data.Input.Token & "Name") & Lang("Modules.Minecraft.ModLaunch.080"))
         Data.Output.AccessToken = LoginJson("accessToken").ToString
         Data.Output.ClientToken = LoginJson("clientToken").ToString
         Data.Output.Uuid = LoginJson("selectedProfile")("id").ToString
@@ -755,12 +755,12 @@ LoginFinish:
         Settings.Set("Cache" & Data.Input.Token & "Name", Data.Output.Name)
         Settings.Set("Cache" & Data.Input.Token & "Username", Data.Input.UserName)
         Settings.Set("Cache" & Data.Input.Token & "Pass", Data.Input.Password)
-        McLaunchLog("刷新登录成功（Refresh, " & Data.Input.Token & "）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.081") & Data.Input.Token & "）")
     End Sub
     Private Function McLoginRequestLogin(ByRef Data As LoaderTask(Of McLoginServer, McLoginResult)) As Boolean
         Try
             Dim NeedRefresh As Boolean = False
-            McLaunchLog("登录开始（Login, " & Data.Input.Token & "）")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.082") & Data.Input.Token & "）")
             Dim RequestData As New JObject(
                 New JProperty("agent", New JObject(New JProperty("name", "Minecraft"), New JProperty("version", 1))),
                 New JProperty("username", Data.Input.UserName),
@@ -773,10 +773,10 @@ LoginFinish:
                 ContentType:="application/json; charset=utf-8", RequireJson:=True).DeserializeJson()
             '检查登录结果
             If LoginJson("availableProfiles").Count = 0 Then
-                If Data.Input.ForceReselectProfile Then Hint("你还没有创建角色，无法更换！", HintType.Red)
-                Throw New Exception("$你还没有创建角色，请在创建角色后再试！")
+                If Data.Input.ForceReselectProfile Then Hint(Lang("Modules.Minecraft.ModLaunch.083"), HintType.Red)
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.084"))
             ElseIf Data.Input.ForceReselectProfile AndAlso LoginJson("availableProfiles").IsSingle Then
-                Hint("你的账户中只有一个角色，无法更换！", HintType.Red)
+                Hint(Lang("Modules.Minecraft.ModLaunch.085"), HintType.Red)
             End If
             Dim SelectedName As String = Nothing
             Dim SelectedId As String = Nothing
@@ -788,12 +788,12 @@ LoginFinish:
                     If Profile("id").ToString = CacheId Then
                         SelectedName = Profile("name").ToString
                         SelectedId = Profile("id").ToString
-                        McLaunchLog("根据缓存选择的角色：" & SelectedName)
+                        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.086") & SelectedName)
                     End If
                 Next
                 '缓存无效，要求玩家选择
                 If SelectedName Is Nothing Then
-                    McLaunchLog("要求玩家选择角色")
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.087"))
                     RunInUiWait(
                     Sub()
                         Dim SelectionControl As New List(Of IMyRadio)
@@ -802,11 +802,11 @@ LoginFinish:
                             SelectionControl.Add(New MyRadioBox With {.Text = Profile("name").ToString})
                             SelectionJson.Add(Profile)
                         Next
-                        Dim SelectedIndex As Integer = MyMsgBoxSelect(SelectionControl, "选择使用的角色")
+                        Dim SelectedIndex As Integer = MyMsgBoxSelect(SelectionControl, Lang("Modules.Minecraft.ModLaunch.088"))
                         SelectedName = SelectionJson(SelectedIndex)("name").ToString
                         SelectedId = SelectionJson(SelectedIndex)("id").ToString
                     End Sub)
-                    McLaunchLog("玩家选择的角色：" & SelectedName)
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.089") & SelectedName)
                 End If
             Else
                 SelectedName = LoginJson("selectedProfile")("name").ToString
@@ -825,7 +825,7 @@ LoginFinish:
             Settings.Set("Cache" & Data.Input.Token & "Name", Data.Output.Name)
             Settings.Set("Cache" & Data.Input.Token & "Username", Data.Input.UserName)
             Settings.Set("Cache" & Data.Input.Token & "Pass", Data.Input.Password)
-            McLaunchLog("登录成功（Login, " & Data.Input.Token & "）")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.090") & Data.Input.Token & "）")
             Return NeedRefresh
         Catch ex As Exception
             Dim AllMessage As String = ex.GetDisplay(False)
@@ -839,9 +839,9 @@ LoginFinish:
                 Catch
                 End Try
                 If Not String.IsNullOrWhiteSpace(ErrorMessage) Then
-                    If ErrorMessage.Contains("密码错误") OrElse ErrorMessage.ContainsIgnoreCase("Incorrect username or password") Then
+                    If ErrorMessage.Contains(Lang("Modules.Minecraft.ModLaunch.092")) OrElse ErrorMessage.ContainsIgnoreCase("Incorrect username or password") Then
                         '密码错误，退出登录 (#5090)
-                        McLaunchLog("密码错误，退出登录")
+                        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.093"))
                         Select Case Data.Input.Type
                             Case McLoginType.Auth
                                 RunInUi(AddressOf PageLoginAuthSkin.ExitLogin)
@@ -849,30 +849,30 @@ LoginFinish:
                                 RunInUi(AddressOf PageLoginNideSkin.ExitLogin)
                         End Select
                     End If
-                    Throw New Exception("$登录失败：" & ErrorMessage)
+                    Throw New Exception(Lang("Modules.Minecraft.ModLaunch.094") & ErrorMessage)
                 End If
             End If
             '通用关键字检测
             If AllMessage.Contains("(403)") Then
                 Select Case Data.Input.Type
                     Case McLoginType.Auth
-                        Throw New Exception("$登录失败，以下为可能的原因：" & vbCrLf &
-                                            " - 输入的账号或密码错误。" & vbCrLf &
-                                            " - 登录尝试过于频繁，导致被暂时屏蔽。请不要操作，等待 10 分钟后再试。" & vbCrLf &
-                                            " - 只注册了账号，但没有在皮肤站新建角色。")
+                        Throw New Exception(Lang("Modules.Minecraft.ModLaunch.095") & vbCrLf &
+                                            Lang("Modules.Minecraft.ModLaunch.096") & vbCrLf &
+                                            Lang("Modules.Minecraft.ModLaunch.097") & vbCrLf &
+                                            Lang("Modules.Minecraft.ModLaunch.098"))
                     Case McLoginType.Nide
-                        Throw New Exception("$登录失败，以下为可能的原因：" & vbCrLf &
-                                            " - 输入的账号或密码错误。" & vbCrLf &
-                                            " - 密码错误次数过多，导致被暂时屏蔽。请不要操作，等待 10 分钟后再试。" & vbCrLf &
-                                            If(Data.Input.UserName.Contains("@"), "", " - 登录账号应为邮箱或统一通行证账号，而非游戏角色 ID。" & vbCrLf) &
-                                            " - 只注册了账号，但没有加入对应服务器。")
+                        Throw New Exception(Lang("Modules.Minecraft.ModLaunch.095") & vbCrLf &
+                                            Lang("Modules.Minecraft.ModLaunch.096") & vbCrLf &
+                                            Lang("Modules.Minecraft.ModLaunch.099") & vbCrLf &
+                                            If(Data.Input.UserName.Contains("@"), "", Lang("Modules.Minecraft.ModLaunch.100") & vbCrLf) &
+                                            Lang("Modules.Minecraft.ModLaunch.101"))
                 End Select
             ElseIf ex.IsBadNetwork() Then
-                Throw New Exception("$登录失败：你的网络环境不佳，导致难以连接到海外服务器。" & vbCrLf & "请稍后再试，或使用加速器、VPN 改善网络环境。")
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.068") & vbCrLf & Lang("Modules.Minecraft.ModLaunch.069"))
             ElseIf ex.Message.StartsWithF("$") Then
                 Throw
             Else
-                Throw New Exception("登录失败：" & ex.Message, ex)
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.072") & ex.Message, ex)
             End If
             Return False
         End Try
@@ -884,11 +884,11 @@ LoginFinish:
 
         '初始请求
 Retry:
-        McLaunchLog("开始微软登录步骤 1/6（原始登录）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.102"))
         Dim PrepareJson As JObject = NetRequestByClientRetry("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode", HttpMethod.Post,
             Content:=$"client_id={OAuthClientId}&tenant=/consumers&scope=XboxLive.signin%20offline_access",
             ContentType:="application/x-www-form-urlencoded", RequireJson:=True).DeserializeJson()
-        McLaunchLog("网页登录地址：" & PrepareJson("verification_uri").ToString)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.103") & PrepareJson("verification_uri").ToString)
 
         '弹窗
         Dim Converter As New MyMsgBoxConverter With {.Content = PrepareJson, .ForceWait = True, .Type = MyMsgBoxType.Login}
@@ -898,7 +898,7 @@ Retry:
         End While
         If TypeOf Converter.Result Is RestartException Then
             If MyMsgBox($"请在登录时选择 {vbLQ}其他登录方法{vbRQ}，然后选择 {vbLQ}使用我的密码{vbRQ}。{vbCrLf}如果没有该选项，请选择 {vbLQ}设置密码{vbRQ}，设置完毕后再登录。",
-                "需要使用密码登录", "重新登录", "设置密码", "取消",
+                Lang("Modules.Minecraft.ModLaunch.105"), Lang("Modules.Minecraft.ModLaunch.106"), Lang("Modules.Minecraft.ModLaunch.107"), Lang("FormMain_xaml.045"),
                 Button2Action:=Sub() OpenWebsite("https://account.live.com/password/Change")) = 1 Then
                 GoTo Retry
             Else
@@ -912,7 +912,7 @@ Retry:
     End Function
     '微软登录步骤 1，刷新登录：从 OAuth Code 或 OAuth RefreshToken 获取 {OAuth AccessToken, OAuth RefreshToken}
     Private Function MsLoginStep1Refresh(Code As String) As (OAuthAccessToken As String, OAuthRefreshToken As String)
-        McLaunchLog("开始微软登录步骤 1/6（刷新登录）")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.108"))
 
         Dim Result As String
         Try
@@ -929,10 +929,10 @@ Retry:
                Response.ContainsIgnoreCase("expired") Then '#8611
                 Return ("Relogin", "")
             ElseIf Response.Contains("Account security interrupt") Then
-                MyMsgBox("该账号由于安全问题无法登陆，请前往微软账户页获取更多信息。", "登录失败", "我知道了", IsWarn:=True)
+                MyMsgBox(Lang("Modules.Minecraft.ModLaunch.109"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Application_xaml.023"), IsWarn:=True)
                 Throw New OperationCanceledException
             ElseIf Response.Contains("service abuse") Then
-                MyMsgBox("非常抱歉，该账号已被微软封禁，无法登录。", "登录失败", "我知道了", IsWarn:=True)
+                MyMsgBox(Lang("Modules.Minecraft.ModLaunch.111"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Application_xaml.023"), IsWarn:=True)
                 Throw New OperationCanceledException
             Else
                 Throw
@@ -946,7 +946,7 @@ Retry:
     End Function
     '微软登录步骤 2：从 OAuth AccessToken 获取 XBLToken
     Private Function MsLoginStep2(AccessToken As String) As String
-        McLaunchLog("开始微软登录步骤 2/6")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.112"))
 
         Dim Request As String = "{
            ""Properties"": {
@@ -962,7 +962,7 @@ Retry:
     End Function
     '微软登录步骤 3：从 XBLToken 获取 {XSTSToken, UHS}
     Private Function MsLoginStep3(XBLToken As String) As (XSTSToken As String, UHS As String)
-        McLaunchLog("开始微软登录步骤 3/6")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.113"))
 
         Dim Request As String = "{
            ""Properties"": {
@@ -979,26 +979,26 @@ Retry:
         Catch ex As HttpRequestCodeException
             '参考 https://github.com/PrismarineJS/prismarine-auth/blob/master/src/common/Constants.js
             If ex.Response.Contains("2148916227") Then
-                MyMsgBox("该账号似乎已被微软封禁，无法登录。", "登录失败", "我知道了", IsWarn:=True)
+                MyMsgBox(Lang("Modules.Minecraft.ModLaunch.114"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Application_xaml.023"), IsWarn:=True)
                 Throw New OperationCanceledException
             ElseIf ex.Response.Contains("2148916233") Then
-                If MyMsgBox("你尚未注册 Xbox 账户，请在注册后再登录。", "登录提示", "注册", "取消") = 1 Then
+                If MyMsgBox(Lang("Modules.Minecraft.ModLaunch.115"), Lang("Modules.Minecraft.ModLaunch.116"), Lang("Modules.Minecraft.ModLaunch.117"), Lang("FormMain_xaml.045")) = 1 Then
                     OpenWebsite("https://signup.live.com/signup")
                 End If
                 Throw New OperationCanceledException
             ElseIf ex.Response.Contains("2148916235") Then
-                MyMsgBox($"你的网络所在的国家或地区无法登录微软账号。{vbCrLf}请使用加速器或 VPN，然后再试。", "登录失败", "我知道了")
+                MyMsgBox($"你的网络所在的国家或地区无法登录微软账号。{vbCrLf}请使用加速器或 VPN，然后再试。", Lang("Modules.Minecraft.ModLaunch.110"), Lang("Application_xaml.023"))
                 Throw New OperationCanceledException
             ElseIf ex.Response.Contains("2148916238") Then
-                If MyMsgBox("该账号年龄不足，你需要先修改出生日期，然后才能登录。" & vbCrLf &
-                            "该账号目前填写的年龄是否在 13 岁以上？", "登录提示", "13 岁以上", "12 岁以下", "我不知道") = 1 Then
+                If MyMsgBox(Lang("Modules.Minecraft.ModLaunch.119") & vbCrLf &
+                            Lang("Modules.Minecraft.ModLaunch.120"), Lang("Modules.Minecraft.ModLaunch.116"), Lang("Modules.Minecraft.ModLaunch.121"), Lang("Modules.Minecraft.ModLaunch.122"), Lang("Modules.Minecraft.ModLaunch.123")) = 1 Then
                     OpenWebsite("https://account.live.com/editprof.aspx")
-                    MyMsgBox("请在打开的网页中修改账号的出生日期（至少改为 18 岁以上）。" & vbCrLf &
-                             "在修改成功后等待一分钟，然后再回到 PCL，就可以正常登录了！", "登录提示")
+                    MyMsgBox(Lang("Modules.Minecraft.ModLaunch.124") & vbCrLf &
+                             Lang("Modules.Minecraft.ModLaunch.125"), Lang("Modules.Minecraft.ModLaunch.116"))
                 Else
-                    OpenWebsite("https://support.microsoft.com/zh-cn/account-billing/如何更改-microsoft-帐户上的出生日期-837badbc-999e-54d2-2617-d19206b9540a")
-                    MyMsgBox("请根据打开的网页的说明，修改账号的出生日期（至少改为 18 岁以上）。" & vbCrLf &
-                             "在修改成功后等待一分钟，然后再回到 PCL，就可以正常登录了！", "登录提示")
+                    OpenWebsite(Lang("Modules.Minecraft.ModLaunch.126"))
+                    MyMsgBox(Lang("Modules.Minecraft.ModLaunch.127") & vbCrLf &
+                             Lang("Modules.Minecraft.ModLaunch.125"), Lang("Modules.Minecraft.ModLaunch.116"))
                 End If
                 Throw New OperationCanceledException
             Else
@@ -1014,7 +1014,7 @@ Retry:
     End Function
     '微软登录步骤 4：从 {XSTSToken, UHS} 获取 {Minecraft AccessToken, 过期于 (Unix 时间戳)}
     Private Function MsLoginStep4(Tokens As (XSTSToken As String, UHS As String)) As (AccessToken As String, ExpiresAt As Integer)
-        McLaunchLog("开始微软登录步骤 4/6")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.128"))
 
         Dim Request As String = New JObject(New JProperty("identityToken", $"XBL3.0 x={Tokens.UHS};{Tokens.XSTSToken}")).ToString(0)
         Dim Result As String
@@ -1024,15 +1024,15 @@ Retry:
         Catch ex As HttpRequestCodeException
             If ex.StatusCode = 429 Then
                 Logger.Warn(ex, "微软登录第 4 步汇报 429")
-                Throw New Exception("$登录尝试太过频繁，请等待几分钟后再试！")
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.130"))
             ElseIf ex.StatusCode = HttpStatusCode.Forbidden Then
                 Logger.Warn(ex, "微软登录第 4 步汇报 403")
-                Throw New Exception("$当前 IP 的登录尝试异常。" & vbCrLf & "如果你使用了 VPN 或加速器，请把它们关掉或更换节点后再试！")
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.132") & vbCrLf & Lang("Modules.Minecraft.ModLaunch.133"))
             ElseIf ex.StatusCode = HttpStatusCode.ServiceUnavailable Then
                 Logger.Warn(ex, "微软登录第 4 步汇报 503")
-                Throw New Exception("$Mojang 服务器出现问题，请稍后再试。" & vbCrLf & "你的网络是正常的，PCL 也是正常的，是 Mojang 出问题了……")
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.135") & vbCrLf & Lang("Modules.Minecraft.ModLaunch.136"))
             ElseIf ex.Response?.Contains("ACCOUNT_SUSPENDED") Then '#8655
-                MyMsgBox("该账号似乎已被微软封禁，无法登录。", "登录失败", "我知道了", IsWarn:=True)
+                MyMsgBox(Lang("Modules.Minecraft.ModLaunch.114"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Application_xaml.023"), IsWarn:=True)
                 Throw New OperationCanceledException
             Else
                 Throw
@@ -1046,14 +1046,14 @@ Retry:
     End Function
     '微软登录步骤 5：验证微软账号是否持有 MC，这也会刷新 XGP
     Private Sub MsLoginStep5(AccessToken As String)
-        McLaunchLog("开始微软登录步骤 5/6")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.137"))
 
         Dim Result As String = NetRequestByClientMultiple("https://api.minecraftservices.com/entitlements/mcstore",
             ContentType:="application/json", ThreadCount:=2, Headers:={{"Authorization", "Bearer " & AccessToken}}, RequireJson:=True)
         Try
             Dim ResultJson As JObject = Result.DeserializeJson()
             If Not (ResultJson.ContainsKey("items") AndAlso ResultJson("items").Any) Then
-                Select Case MyMsgBox("你尚未购买正版 Minecraft，或者 Xbox Game Pass 已到期。", "登录失败", "购买 Minecraft", "取消")
+                Select Case MyMsgBox(Lang("Modules.Minecraft.ModLaunch.138"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Modules.Minecraft.ModLaunch.139"), Lang("FormMain_xaml.045"))
                     Case 1
                         OpenWebsite("https://www.xbox.com/zh-cn/games/store/minecraft-java-bedrock-edition-for-pc/9nxp44l49shj")
                 End Select
@@ -1066,7 +1066,7 @@ Retry:
     End Sub
     '微软登录步骤 6：从 Minecraft AccessToken 获取 {UUID, UserName, ProfileJson}
     Private Function MsLoginStep6(AccessToken As String) As (UUID As String, UserName As String, ProfileJson As String)
-        McLaunchLog("开始微软登录步骤 6/6")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.141"))
 
         Dim Result As String
         Try
@@ -1076,12 +1076,12 @@ Retry:
             Select Case ex.StatusCode
                 Case 429
                     Logger.Warn(ex, "微软登录第 6 步汇报 429")
-                    Throw New Exception("$登录尝试太过频繁，请等待几分钟后再试！")
+                    Throw New Exception(Lang("Modules.Minecraft.ModLaunch.130"))
                 Case HttpStatusCode.NotFound
                     Logger.Warn(ex, "微软登录第 6 步汇报 404")
                     RunInNewThread(
                     Sub()
-                        Select Case MyMsgBox("请先创建 Minecraft 玩家档案，然后再重新登录。", "登录失败", "创建档案", "取消")
+                        Select Case MyMsgBox(Lang("Modules.Minecraft.ModLaunch.144"), Lang("Modules.Minecraft.ModLaunch.110"), Lang("Modules.Minecraft.ModLaunch.145"), Lang("FormMain_xaml.045"))
                             Case 1
                                 OpenWebsite("https://www.minecraft.net/zh-hans/msaprofile/mygames/editprofile")
                         End Select
@@ -1145,18 +1145,18 @@ Retry:
         '从官网获取
         Try
             Dim GotJson As JObject = NetRequestByClientRetry("https://api.mojang.com/users/profiles/minecraft/" & Name, RequireJson:=True).DeserializeJson()
-            If GotJson Is Nothing Then Throw New FileNotFoundException("正版玩家档案不存在（" & Name & "）")
+            If GotJson Is Nothing Then Throw New FileNotFoundException(Lang("Modules.Minecraft.ModLaunch.148") & Name & "）")
             Uuid = If(GotJson("id"), "")
         Catch ex As Exception
             Logger.Warn(ex, $"从官网获取正版 Uuid 失败（{Name}）")
             If Not ThrowOnNotFound AndAlso ex.GetType.Name = "FileNotFoundException" Then
                 Uuid = McLoginLegacyUuid(Name) '玩家档案不存在
             Else
-                Throw New Exception("从官网获取正版 Uuid 失败", ex)
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.150"), ex)
             End If
         End Try
         '写入缓存
-        If Not Len(Uuid) = 32 Then Throw New Exception("获取的正版 Uuid 长度不足（" & Uuid & "）")
+        If Not Len(Uuid) = 32 Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.151") & Uuid & "）")
         WriteIni(PathTemp & "Cache\Uuid\Mojang.ini", Name, Uuid)
         Return Uuid
     End Function
@@ -1178,7 +1178,7 @@ Retry:
             McLaunchLog($"预期 Java 版本范围：{GetJavaRequirement(McInstanceSelected).Range}")
             McLaunchLog($"Java 版本设置类别：{Settings.Get(Of Integer)("VersionArgumentJavaV2", McInstanceSelected)}")
         End If
-        McLaunchLog("选择的 Java：" & McLaunchJavaSelected.ToString)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.155") & McLaunchJavaSelected.ToString)
     End Sub
 
 #End Region
@@ -1191,12 +1191,12 @@ Retry:
     Private Sub McLaunchArgumentMain(Loader As LoaderTask(Of String, Integer))
         '获取基础参数
         Dim Arguments As New List(Of String)
-        McLaunchLog("参数获取开始")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.157"))
         Arguments.AddRange(McLaunchArgumentsJVM()) 'JVM 参数
         Arguments.Add(McInstanceSelected.JsonObject("mainClass")) 'mainClass
         Arguments.AddRange(McLaunchArgumentsGame()) '游戏参数
         '替换
-        McLaunchLog("=================== 启动参数开始 ===================")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.158"))
         Dim Replacements = McLaunchArgumentsReplace(Arguments).ToList
         Dim Argument As String = ""
         For Each Arg In Arguments
@@ -1212,7 +1212,7 @@ Retry:
             McLaunchLog(Arg)
             Argument &= Arg & " "
         Next
-        McLaunchLog("=================== 启动参数结束 ===================")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.159"))
         '输出
         McLaunchArgument = Argument.TrimEnd
     End Sub
@@ -1283,7 +1283,7 @@ NextInstance:
                 Args.Add("-Dauthlibinjector.side=client")
                 Args.Add("-Dauthlibinjector.yggdrasil.prefetched=" & Convert.ToBase64String(Encoding.UTF8.GetBytes(Response)))
             Catch ex As Exception
-                Throw New Exception("无法连接到第三方登录服务器（" & If(Server, Nothing) & "）", ex)
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.163") & If(Server, Nothing) & "）", ex)
             End Try
         End If
 
@@ -1294,7 +1294,7 @@ NextInstance:
             Not IsGBKEncoding '即使游戏文件夹名称不含非 ASCII 字符，但玩家名等也可能出现中文，因此依然需要 JLW（#8739）
         If UseJLW AndAlso CustomArg.Contains("-javaagent") Then
             UseJLW = False
-            McLaunchLog("由于使用了自定义 javaagent，已禁用 JLW，这可能导致游戏崩溃！", LogLevel.Warn)
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.164"), LogLevel.Warn)
         End If
         If UseJLW Then
             If McLaunchJavaSelected.Version.Major >= 9 Then
@@ -1302,18 +1302,18 @@ NextInstance:
             End If
             Args.Add("-Doolloo.jlw.tmpdir=${pure_directory}") '这里需要不以 \ 结尾
         End If
-        McLaunchLog("使用 JLW：" & UseJLW)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.165") & UseJLW)
 
         'LUA
         Dim UseLUA As Boolean =
             Not Settings.Get(Of Boolean)("LaunchAdvanceDisableLUA") AndAlso Not Settings.Get(Of Boolean)("VersionAdvanceDisableLUA", McInstanceSelected) AndAlso
             McLibListGet(McInstanceSelected, False).Select(Function(e) e.OriginalName).Contains("org.lwjgl:lwjgl:3.4.1")
         If UseLUA Then Args.Add($"-javaagent:""{LaunchUtils.ExtractPatch("Launch\LwjglUnsafeAgent.jar", PathPure.Value)}""")
-        McLaunchLog("使用 LUA：" & UseLUA)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.166") & UseLUA)
 
 #Region "内存管理"
 
-        McLaunchLog("当前剩余内存：" & Math.Round(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024 / 1024 * 10) / 10 & "G")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.168") & Math.Round(My.Computer.Info.AvailablePhysicalMemory / 1024 / 1024 / 1024 * 10) / 10 & "G")
         Dim TargetRam As Integer = Math.Floor(PageInstanceSetup.GetRam(McInstanceSelected) * 1024)
         Args.Add("-Xmx" & TargetRam & "m")
 
@@ -1453,11 +1453,11 @@ NextInstance:
         If (McInstanceSelected.Version.ModLoaders.HasFlagF(ModLoaders.Forge) OrElse McInstanceSelected.Version.ModLoaders.HasFlagF(ModLoaders.LiteLoader)) AndAlso
                 McInstanceSelected.Version.HasOptiFine AndAlso Not McInstanceSelected.Version.OptiFineAsMod Then
             If Arg.Contains("--tweakClass optifine.OptiFineForgeTweaker") Then
-                McLaunchLog("发现正确的 OptiFineForge TweakClass，目前的游戏参数：" & Arg)
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.176") & Arg)
                 Arg = Arg.Replace(" --tweakClass optifine.OptiFineForgeTweaker", "") & " --tweakClass optifine.OptiFineForgeTweaker"
             End If
             If Arg.Contains("--tweakClass optifine.OptiFineTweaker") Then
-                McLaunchLog("发现错误的 OptiFineForge TweakClass，目前的游戏参数：" & Arg)
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.177") & Arg)
                 Arg = Arg.Replace(" --tweakClass optifine.OptiFineTweaker", "") & " --tweakClass optifine.OptiFineForgeTweaker"
                 Try
                     FileUtils.Write(
@@ -1495,7 +1495,7 @@ NextInstance:
                     Args.Add("--server") : Args.Add(Server)
                     Args.Add("--port") : Args.Add("25565")
                 End If
-                If McInstanceSelected.Version.HasOptiFine Then Hint("OptiFine 与自动进入服务器可能不兼容，有概率导致材质丢失甚至游戏崩溃！", HintType.Red)
+                If McInstanceSelected.Version.HasOptiFine Then Hint(Lang("Modules.Minecraft.ModLaunch.179"), HintType.Red)
             End If
         End If
 
@@ -1665,7 +1665,7 @@ NextInstance:
         DirectoryUtils.Create(Target)
 
         '解压文件
-        McLaunchLog("正在解压 Natives 文件")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.188"))
         Dim ExistFiles As New List(Of String)
         For Each Native As McLibEntry In McLibListGet(McInstanceSelected, True)
             If Not Native.IsNatives Then Continue For
@@ -1675,7 +1675,7 @@ NextInstance:
             Catch ex As InvalidDataException
                 Logger.Warn(ex, $"打开 Natives 文件失败（{Native.LocalPath}）")
                 FileUtils.Delete(Native.LocalPath)
-                Throw New Exception("无法打开 Natives 文件（" & Native.LocalPath & "），该文件可能已损坏，请重新尝试启动游戏")
+                Throw New Exception(Lang("Modules.Minecraft.ModLaunch.190") & Native.LocalPath & Lang("Modules.Minecraft.ModLaunch.191"))
             End Try
             For Each Entry In Zip.Entries
                 Dim FileName As String = Entry.FullName
@@ -1686,21 +1686,21 @@ NextInstance:
                     Dim OriginalFile = FileUtils.GetInfo(FilePath)
                     If OriginalFile.Exists Then
                         If OriginalFile.Length = Entry.Length Then
-                            If ModeDebug Then McLaunchLog("无需解压：" & FilePath)
+                            If ModeDebug Then McLaunchLog(Lang("Modules.Minecraft.ModLaunch.192") & FilePath)
                             Continue For
                         End If
                         '删除原文件
                         Try
                             FileUtils.Delete(FilePath)
                         Catch ex As UnauthorizedAccessException
-                            McLaunchLog("删除原 dll 访问被拒绝，这通常代表有一个 MC 正在运行，跳过解压：" & FilePath)
-                            McLaunchLog("实际的错误信息：" & ex.GetDisplay(True))
+                            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.193") & FilePath)
+                            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.194") & ex.GetDisplay(True))
                             Exit For
                         End Try
                     End If
                     '解压新文件
                     FileUtils.Write(FilePath, Entry.Open)
-                    McLaunchLog("已解压：" & FilePath)
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.195") & FilePath)
                 End If
             Next
             If Zip IsNot Nothing Then Zip.Dispose()
@@ -1710,11 +1710,11 @@ NextInstance:
         For Each FileName As String In DirectoryUtils.EnumerateFiles(Target)
             If ExistFiles.Contains(FileName) Then Continue For
             Try
-                McLaunchLog("删除：" & FileName)
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.196") & FileName)
                 FileUtils.Delete(FileName)
             Catch ex As UnauthorizedAccessException
-                McLaunchLog("删除多余文件访问被拒绝，跳过删除步骤")
-                McLaunchLog("实际的错误信息：" & ex.GetDisplay(True))
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.197"))
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.194") & ex.GetDisplay(True))
                 Return
             End Try
         Next
@@ -1754,9 +1754,9 @@ NextInstance:
                     Logger.Warn(ex, "直接调整显卡设置失败，将以管理员权限重启 PCL 再次尝试")
                     Try
                         If RunAsAdmin($"--gpu ""{McLaunchJavaSelected.JavaExePath}""") = ProcessReturnValues.TaskDone Then
-                            McLaunchLog("以管理员权限重启 PCL 并调整显卡设置成功")
+                            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.201"))
                         Else
-                            Throw New Exception("调整过程中出现异常")
+                            Throw New Exception(Lang("Modules.Minecraft.ModLaunch.202"))
                         End If
                     Catch exx As Exception
                         Logger.Error(exx, "调整显卡设置失败，Minecraft 可能会使用默认显卡运行", LogBehavior.Toast)
@@ -1794,7 +1794,7 @@ NextInstance:
             Dim Profiles As JObject = FileUtils.ReadAsJson(McFolderSelected & "launcher_profiles.json")
             Profiles.Merge(ReplaceJson)
             FileUtils.Write(McFolderSelected & "launcher_profiles.json", Profiles.ToString, encoding:=Encoding.GetEncoding("GB18030"))
-            McLaunchLog("已更新 launcher_profiles.json")
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.204"))
         Catch ex As Exception
             Logger.Warn(ex, "更新 launcher_profiles.json 失败，将在删除文件后重试")
             Try
@@ -1824,7 +1824,7 @@ NextInstance:
                 Dim Profiles As JObject = FileUtils.ReadAsJson(McFolderSelected & "launcher_profiles.json")
                 Profiles.Merge(ReplaceJson)
                 FileUtils.Write(McFolderSelected & "launcher_profiles.json", Profiles.ToString, encoding:=Encoding.GetEncoding("GB18030"))
-                McLaunchLog("已在删除后更新 launcher_profiles.json")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.206"))
             Catch exx As Exception
                 Logger.Error(exx, "更新 launcher_profiles.json 失败")
             End Try
@@ -1836,7 +1836,7 @@ NextInstance:
             'Yosbr Mod 兼容（#2385）：https://www.curseforge.com/minecraft/mc-mods/yosbr
             Dim YosbrFileAddress As String = McInstanceSelected.PathIndie & "config\yosbr\options.txt"
             If FileUtils.Exists(YosbrFileAddress) Then
-                McLaunchLog("将修改 Yosbr Mod 中的 options.txt")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.208"))
                 SetupFileAddress = YosbrFileAddress
                 WriteIni(SetupFileAddress, "lang", "none") '忽略默认语言
             End If
@@ -1884,7 +1884,7 @@ NextInstance:
                McLoginLoader.Input.Type = McLoginType.Legacy AndAlso '离线登录
                (Settings.Get(Of Integer)("LaunchSkinType") = 2 OrElse '强制 Alex
                (Settings.Get(Of Integer)("LaunchSkinType") = 4 AndAlso Settings.Get(Of Boolean)("LaunchSkinSlim"))) Then '或选用 Alex 皮肤
-            Hint("此 Minecraft 版本尚不支持 Alex 皮肤，你的皮肤可能会显示为 Steve！", HintType.Red)
+            Hint(Lang("Modules.Minecraft.ModLaunch.212"), HintType.Red)
         End If
 
         '离线皮肤资源包
@@ -1895,7 +1895,7 @@ NextInstance:
                 Dim MetaFileAddress As String = PathTemp & "pack.mcmeta"
                 Dim PackPicAddress As String = PathTemp & "pack.png"
                 If McInstanceSelected.Version.Vanilla.Major < 6 Then
-                    McLaunchLog("Minecraft 版本过老，尚不支持自定义离线皮肤")
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.213"))
                     GoTo IgnoreCustomSkin
                 End If
                 Dim PackVersionJToken As JToken = McInstanceSelected.JsonVersion?("pack_version")
@@ -1927,10 +1927,10 @@ NextInstance:
                 '准备文件
                 Dim Bit As New MyBitmap(PathImage & "Heads/Logo.png")
                 Bit.Save(PackPicAddress)
-                FileUtils.Write(MetaFileAddress, "{""pack"":{""pack_format"":" & PackVersion & ",""description"":""PCL 自定义离线皮肤资源包""}}")
+                FileUtils.Write(MetaFileAddress, "{""pack"":{""pack_format"":" & PackVersion & Lang("Modules.Minecraft.ModLaunch.215"))
                 Dim Skin As New MyBitmap(Paths.AppDataThenName & "CustomSkin.png")
                 If (McInstanceSelected.Version.Vanilla.Major = 6 OrElse McInstanceSelected.Version.Vanilla.Major = 7) AndAlso Skin.Pic.Height = 64 Then
-                    McLaunchLog("该 Minecraft 版本不支持双层皮肤，已进行裁剪")
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.216"))
                     Skin = Skin.Clip(0, 0, 64, 32)
                 End If
                 Skin.Save(Paths.Base & "PCL\CustomSkin_Cliped.png")
@@ -1976,7 +1976,7 @@ NextInstance:
                 End If
 IgnoreCustomSkin:
             ElseIf FileUtils.Exists(ZipFileAddress) Then
-                McLaunchLog("正在清空自定义皮肤资源包")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.217"))
                 '删除压缩文件
                 FileUtils.Delete(ZipFileAddress)
                 '更改设置文件
@@ -2014,20 +2014,20 @@ IgnoreCustomSkin:
                 $"chcp {If(McLaunchEncoding.CodePage = 54936 AndAlso IsGBKEncoding, 936, McLaunchEncoding.CodePage)}>nul" & vbCrLf &
                 "@echo off" & vbCrLf &
                 $"title 启动 - {McInstanceSelected.Name}" & vbCrLf &
-                "echo 游戏正在启动，请稍候。" & vbCrLf &
+                Lang("Modules.Minecraft.ModLaunch.220") & vbCrLf &
                 $"cd /D ""{PathUtils.ToShortPath(McInstanceSelected.PathIndie)}""" & vbCrLf &
                 CustomCommandGlobal & vbCrLf &
                 CustomCommandVersion & vbCrLf &
                 $"""{McLaunchJavaSelected.JavaExePath}"" {McLaunchArgument}" & vbCrLf &
-                "echo 游戏已退出。" & vbCrLf &
+                Lang("Modules.Minecraft.ModLaunch.221") & vbCrLf &
                 "pause"
             FileUtils.Write(
                 filePath:=If(CurrentLaunchOptions.SaveBatch, Paths.Base & "PCL\LatestLaunch.bat"),
                 text:=FilterAccessToken(CmdString, "F").Replace("%", "%%"),
                 encoding:=McLaunchEncoding)
             If CurrentLaunchOptions.SaveBatch IsNot Nothing Then
-                McLaunchLog("导出启动脚本完成，强制结束启动过程")
-                CanceledHint = "导出启动脚本成功！"
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.222"))
+                CanceledHint = Lang("Modules.Minecraft.ModLaunch.223")
                 OpenExplorer(CurrentLaunchOptions.SaveBatch)
                 Loader.Parent.Cancel()
                 Return '导出脚本完成
@@ -2039,7 +2039,7 @@ IgnoreCustomSkin:
 
         '执行自定义命令
         If CustomCommandGlobal <> "" Then
-            McLaunchLog("正在执行全局自定义命令：" & CustomCommandGlobal)
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.225") & CustomCommandGlobal)
             Dim CustomProcess As Process = Nothing
             Try
                 CustomProcess = StartProcess(New ProcessStartInfo With {
@@ -2058,13 +2058,13 @@ IgnoreCustomSkin:
                 Logger.Error(ex, "执行全局自定义命令失败", LogBehavior.Toast)
             Finally
                 If CustomProcess IsNot Nothing AndAlso Not CustomProcess.HasExited AndAlso Loader.IsCanceled Then
-                    McLaunchLog("由于取消启动，已强制结束自定义命令 CMD 进程") '#1183
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.227")) '#1183
                     CustomProcess.Kill()
                 End If
             End Try
         End If
         If CustomCommandVersion <> "" Then
-            McLaunchLog("正在执行版本自定义命令：" & CustomCommandVersion)
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.228") & CustomCommandVersion)
             Dim CustomProcess As Process = Nothing
             Try
                 CustomProcess = StartProcess(New ProcessStartInfo With {
@@ -2083,7 +2083,7 @@ IgnoreCustomSkin:
                 Logger.Error(ex, "执行版本自定义命令失败", LogBehavior.Toast)
             Finally
                 If CustomProcess IsNot Nothing AndAlso Not CustomProcess.HasExited AndAlso Loader.IsCanceled Then
-                    McLaunchLog("由于取消启动，已强制结束自定义命令 CMD 进程") '#1183
+                    McLaunchLog(Lang("Modules.Minecraft.ModLaunch.227")) '#1183
                     CustomProcess.Kill()
                 End If
             End Try
@@ -2115,9 +2115,9 @@ IgnoreCustomSkin:
 
         '开始进程
         Dim GameProcess = StartProcess(StartInfo)
-        McLaunchLog("已启动游戏进程：" & McLaunchJavaSelected.JavaExePath)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.230") & McLaunchJavaSelected.JavaExePath)
         If Loader.IsCanceled Then
-            McLaunchLog("由于取消启动，已强制结束游戏进程") '#1631
+            McLaunchLog(Lang("Modules.Minecraft.ModLaunch.231")) '#1631
             GameProcess.Kill()
             Return
         End If
@@ -2143,25 +2143,25 @@ IgnoreCustomSkin:
 
         '输出信息
         McLaunchLog("")
-        McLaunchLog("~ 基础参数 ~")
-        McLaunchLog("PCL 版本：" & VersionDisplay & " (" & VersionCode & ")")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.233"))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.234") & VersionDisplay & " (" & VersionCode & ")")
         McLaunchLog($"游戏版本：{McInstanceSelected.VersionDisplayName}（{McInstanceSelected.Version.Vanilla}，Drop {McInstanceSelected.Version.Drop}{If(McInstanceSelected.Version.Reliable, "", "，无法完全确定")}）")
-        McLaunchLog("资源版本：" & McAssetsGetIndexName(McInstanceSelected))
-        McLaunchLog("版本继承：" & If(McInstanceSelected.InheritName = "", "无", McInstanceSelected.InheritName))
-        McLaunchLog("分配的内存：" & PageInstanceSetup.GetRam(McInstanceSelected) & " GB（" & Math.Round(PageInstanceSetup.GetRam(McInstanceSelected) * 1024) & " MB）")
-        McLaunchLog("MC 文件夹：" & McFolderSelected)
-        McLaunchLog("版本文件夹：" & McInstanceSelected.PathVersion)
-        McLaunchLog("版本隔离：" & (McInstanceSelected.PathIndie = McInstanceSelected.PathVersion))
-        McLaunchLog("HMCL 格式：" & McInstanceSelected.IsHmclFormatJson)
-        McLaunchLog("Java 信息：" & If(McLaunchJavaSelected IsNot Nothing, McLaunchJavaSelected.ToString, "无可用 Java"))
-        McLaunchLog("Natives 文件夹：" & GetNativesFolder())
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.236") & McAssetsGetIndexName(McInstanceSelected))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.237") & If(McInstanceSelected.InheritName = "", Lang("Modules.Minecraft.ModDownload.043"), McInstanceSelected.InheritName))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.238") & PageInstanceSetup.GetRam(McInstanceSelected) & " GB（" & Math.Round(PageInstanceSetup.GetRam(McInstanceSelected) * 1024) & " MB）")
+        McLaunchLog(Lang("Modules.ModMain.052") & McFolderSelected)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.239") & McInstanceSelected.PathVersion)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.240") & (McInstanceSelected.PathIndie = McInstanceSelected.PathVersion))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.241") & McInstanceSelected.IsHmclFormatJson)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.242") & If(McLaunchJavaSelected IsNot Nothing, McLaunchJavaSelected.ToString, Lang("Modules.Minecraft.ModLaunch.243")))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.244") & GetNativesFolder())
         McLaunchLog("")
-        McLaunchLog("~ 登录参数 ~")
-        McLaunchLog("玩家用户名：" & McLoginLoader.Output.Name)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.245"))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.246") & McLoginLoader.Output.Name)
         McLaunchLog("AccessToken：" & McLoginLoader.Output.AccessToken)
         McLaunchLog("ClientToken：" & McLoginLoader.Output.ClientToken)
         McLaunchLog("UUID：" & McLoginLoader.Output.Uuid)
-        McLaunchLog("登录方式：" & McLoginLoader.Output.Type)
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.066") & McLoginLoader.Output.Type)
         McLaunchLog("")
 
         '获取窗口标题
@@ -2183,7 +2183,7 @@ IgnoreCustomSkin:
 
     End Sub
     Private Sub McLaunchEnd()
-        McLaunchLog("开始启动结束处理")
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.247"))
 
         '暂停或开始音乐播放
         If Settings.Get(Of Boolean)("UiMusicStop") Then
@@ -2193,19 +2193,19 @@ IgnoreCustomSkin:
         End If
 
         '启动器可见性
-        McLaunchLog("启动器可见性：" & Settings.Get(Of Integer)("LaunchArgumentVisible"))
+        McLaunchLog(Lang("Modules.Minecraft.ModLaunch.250") & Settings.Get(Of Integer)("LaunchArgumentVisible"))
         Select Case Settings.Get(Of Integer)("LaunchArgumentVisible")
             Case 0
                 '直接关闭
-                McLaunchLog("已根据设置，在启动后关闭启动器")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.251"))
                 RunInUi(Sub() FrmMain.EndProgram(False))
             Case 2, 3
                 '隐藏
-                McLaunchLog("已根据设置，在启动后隐藏启动器")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.252"))
                 RunInUi(Sub() FrmMain.Hidden = True)
             Case 4
                 '最小化
-                McLaunchLog("已根据设置，在启动后最小化启动器")
+                McLaunchLog(Lang("Modules.Minecraft.ModLaunch.253"))
                 RunInUi(Sub() FrmMain.WindowState = WindowState.Minimized)
             Case 5
                 '啥都不干

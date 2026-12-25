@@ -1,4 +1,4 @@
-Public Class PageInstanceSetup
+﻿Public Class PageInstanceSetup
 
     Private LoadedFirst As Boolean = False
     Private Sub PageSetupSystem_Loaded(sender As Object, e As RoutedEventArgs) Handles Me.Loaded
@@ -24,14 +24,14 @@ Public Class PageInstanceSetup
         TextArgumentJavaRange.ValidateRules = New ObjectModel.Collection(Of Validate) From {New ValidateFunc(
         Function(Str As String)
             Try
-                If String.IsNullOrWhiteSpace(Str) Then Return "不能为空"
+                If String.IsNullOrWhiteSpace(Str) Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.001")
                 Dim Range = ValueRange(Of Version).FromString(Str, Function(s) StringUtils.ParseVersionWithDefaults(s))
-                If Range.IsEmpty Then Return "范围下限的版本号比上限更高，导致该范围无法匹配到任何版本"
-                If Range.HasLower AndAlso Range.Lower.Major <= 1 AndAlso (Range.Lower.Minor > 0 OrElse Range.Lower.Build > 0 OrElse Range.Lower.Revision > 0) Then Return "不应使用 1.x 格式进行匹配（例如，若想匹配 Java 17，应填写 17 而非 1.17）"
-                If Range.HasUpper AndAlso Range.Upper.Major <= 1 AndAlso (Range.Upper.Minor > 0 OrElse Range.Upper.Build > 0 OrElse Range.Upper.Revision > 0) Then Return "不应使用 1.x 格式进行匹配（例如，若想匹配 Java 17，应填写 17 而非 1.17）"
-                If Range.HasUpper AndAlso Range.Upper.Major <= 4 Then Return "该范围所要求的 Java 版本过低"
+                If Range.IsEmpty Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.002")
+                If Range.HasLower AndAlso Range.Lower.Major <= 1 AndAlso (Range.Lower.Minor > 0 OrElse Range.Lower.Build > 0 OrElse Range.Lower.Revision > 0) Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.003")
+                If Range.HasUpper AndAlso Range.Upper.Major <= 1 AndAlso (Range.Upper.Minor > 0 OrElse Range.Upper.Build > 0 OrElse Range.Upper.Revision > 0) Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.003")
+                If Range.HasUpper AndAlso Range.Upper.Major <= 4 Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.004")
                 If Range.HasUpper AndAlso Range.IsUpperInclusive AndAlso Range.Upper.Minor <= 0 AndAlso Range.Upper.Build <= 0 Then Return $"右侧闭区间的意图并不明确。如果不想允许 Java {Range.Upper.Major}，请改为 {vbLQ}{Range.Upper.Major}){vbRQ}。如果想允许 Java {Range.Upper.Major}，请改为 {vbLQ}{Range.Upper.Major + 1}){vbRQ}。"
-                If Range.Intersect(ValueRange(Of Version).OpenClosed(New Version(5, 0), New Version(99, 0))).IsEmpty() Then Return "该范围无法匹配到任何常见的 Java"
+                If Range.Intersect(ValueRange(Of Version).OpenClosed(New Version(5, 0), New Version(99, 0))).IsEmpty() Then Return Lang("Pages.PageInstance.PageInstanceSetup_xaml.006")
                 Return ""
             Catch ex As Exception
                 Return ex.Message
@@ -87,7 +87,7 @@ Public Class PageInstanceSetup
             JavaListRefreshWorker.Start()
 
             Logger.Info("已初始化版本独立设置")
-            Hint("已初始化版本独立设置！", HintType.Green, False)
+            Hint(Lang("Pages.PageInstance.PageInstanceSetup_xaml.010"), HintType.Green, False)
         Catch ex As Exception
             Logger.Error(ex, "初始化版本独立设置失败", LogBehavior.Alert)
         End Try
@@ -131,7 +131,7 @@ Public Class PageInstanceSetup
         End If
         '设置文本
         LabRamGame.Text = If(RamGame = Math.Floor(RamGame), RamGame & ".0", RamGame) & " GB" &
-                          If(RamGame <> RamGameActual, " (可用 " & If(RamGameActual = Math.Floor(RamGameActual), RamGameActual & ".0", RamGameActual) & " GB)", "")
+                          If(RamGame <> RamGameActual, Lang("Pages.PageInstance.PageInstanceSetup_xaml.013") & If(RamGameActual = Math.Floor(RamGameActual), RamGameActual & ".0", RamGameActual) & " GB)", "")
         LabRamUsed.Text = If(RamUsed = Math.Floor(RamUsed), RamUsed & ".0", RamUsed) & " GB"
         LabRamTotal.Text = " / " & If(RamTotal = Math.Floor(RamTotal), RamTotal & ".0", RamTotal) & " GB"
         If ShowAnim Then
@@ -375,11 +375,11 @@ PreFin:
     'LittleSkin
     Private Sub BtnServerAuthLittle_Click(sender As Object, e As EventArgs) Handles BtnServerAuthLittle.Click
         If TextServerAuthServer.Text <> "" AndAlso TextServerAuthServer.Text <> "https://littleskin.cn/api/yggdrasil" AndAlso
-            MyMsgBox("即将把第三方登录设置覆盖为 LittleSkin 登录。" & vbCrLf & "除非你是服主，或者服主要求你这样做，否则请不要继续。" & vbCrLf & vbCrLf & "是否确实需要覆盖当前设置？",
-                     "设置覆盖确认", "继续", "取消") = 2 Then Return
+            MyMsgBox(Lang("Pages.PageInstance.PageInstanceSetup_xaml.014") & vbCrLf & Lang("Pages.PageInstance.PageInstanceSetup_xaml.015") & vbCrLf & vbCrLf & Lang("Pages.PageInstance.PageInstanceSetup_xaml.016"),
+                     Lang("Pages.PageInstance.PageInstanceSetup_xaml.017"), Lang("Modules.ModEvent.047"), Lang("FormMain_xaml.045")) = 2 Then Return
         TextServerAuthServer.Text = "https://littleskin.cn/api/yggdrasil"
         TextServerAuthRegister.Text = "https://littleskin.cn/auth/register"
-        TextServerAuthName.Text = "LittleSkin 登录"
+        TextServerAuthName.Text = Lang("FormMain_xaml.070")
     End Sub
 
 #End Region
@@ -468,7 +468,7 @@ PreFin:
         If JavaListRefreshWorker.Running Then
             BtnArgumentJavaSearch.IsEnabled = False
             ComboArgumentJavaSelect.IsEnabled = False
-            LabArgumentJava.Text = "搜索中 …"
+            LabArgumentJava.Text = Lang("Pages.PageInstance.PageInstanceSetup_xaml.026")
             Return
         End If
         '========================================== 显示结果 ==========================================
@@ -477,9 +477,9 @@ PreFin:
         Dim SelectedJava As Java = Configs.JavaForced.Get(PageInstanceLeft.Instance.Config)
         '更新下拉框文本
         If Not Configs.JavaList.Get().Any() Then
-            LabArgumentJava.Text = "未找到 Java，点击以导入已有的 Java"
+            LabArgumentJava.Text = Lang("Pages.PageInstance.PageInstanceSetup_xaml.027")
         ElseIf SelectedJava Is Nothing Then
-            LabArgumentJava.Text = "点击选择 Java …"
+            LabArgumentJava.Text = Lang("Pages.PageInstance.PageInstanceSetup_xaml.028")
         Else
             LabArgumentJava.Text = SelectedJava.ToString
         End If
@@ -502,19 +502,19 @@ PreFin:
                 Dim IsOfficial As Boolean = PathUtils.IsParentOf($"{Paths.AppData}.minecraft\runtime\", JavaEntry.Folder)
                 Dim DeleteButton As New MyIconButton With {.Logo = Logo.IconButtonStop, .Height = 24, .Width = 24}
                 DeleteButton.IsEnabled = Not IsOfficial
-                DeleteButton.ToolTip = If(DeleteButton.IsEnabled, "从列表中移除", "无法移除官方 Java")
+                DeleteButton.ToolTip = If(DeleteButton.IsEnabled, Lang("Pages.PageInstance.PageInstanceSetup_xaml.029"), Lang("Pages.PageInstance.PageInstanceSetup_xaml.030"))
                 AddHandler DeleteButton.Click, Sub() ManuallyRemoveJava(JavaEntry)
                 ToolTipService.SetShowOnDisabled(DeleteButton, True)
                 Buttons.Add(DeleteButton)
                 '打开文件夹按钮
                 Dim OpenButton As New MyIconButton With {.Logo = Logo.IconButtonOpen, .LogoScale = 1.1, .Height = 24, .Width = 24}
-                OpenButton.ToolTip = "打开文件夹"
+                OpenButton.ToolTip = Lang("Modules.ModMain.047")
                 AddHandler OpenButton.Click, Sub() OpenExplorer(JavaEntry.JavaExePath)
                 Buttons.Add(OpenButton)
                 JavaItem.Buttons = Buttons
             Next
             Dim ImportItem As New MyListItem With {
-                .FontSize = 13, .Height = 24, .IsScaleAnimationEnabled = False, .Title = " 导入电脑中已有的 Java…", .Type = MyListItem.CheckType.Clickable}
+                .FontSize = 13, .Height = 24, .IsScaleAnimationEnabled = False, .Title = Lang("Pages.PageInstance.PageInstanceSetup_xaml.031"), .Type = MyListItem.CheckType.Clickable}
             AddHandler ImportItem.MouseLeftButtonUp,
             Sub(sender As Object, e As MouseButtonEventArgs)
                 e.Handled = True
@@ -536,10 +536,10 @@ PreFin:
         If AniControlEnabled <> 0 Then Return
         Static IsReverting As Boolean = False
         If IsReverting Then Return
-        If MyMsgBox("调整版本隔离设置后，你需要游戏存档、Mod 等文件手动迁移到新的游戏文件夹中。" & vbCrLf &
-                    "如果发现存档消失，把这项设置改回来就能恢复。" & vbCrLf &
-                    "如果你不会迁移存档，不建议修改这项设置！",
-                    "警告", "我知道我在做什么", "取消", IsWarn:=True) = 2 Then
+        If MyMsgBox(Lang("Pages.PageInstance.PageInstanceSetup_xaml.033") & vbCrLf &
+                    Lang("Pages.PageInstance.PageInstanceSetup_xaml.034") & vbCrLf &
+                    Lang("Pages.PageInstance.PageInstanceSetup_xaml.035"),
+                    Lang("Pages.PageSelectLeft_xaml.047"), Lang("Pages.PageInstance.PageInstanceSetup_xaml.036"), Lang("FormMain_xaml.045"), IsWarn:=True) = 2 Then
             IsReverting = True
             If e.RemovedItems.Count > 0 Then ComboArgumentIndieV2.SelectedItem = e.RemovedItems(0)
             IsReverting = False

@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCL ReBorn · 让 Minecraft 下载回来</title>
+<meta name="description" content="Plain Craft Launcher 2 ReBorn 是 PCL2 的第三方修改版，核心目标是恢复官方版关闭的 Minecraft 下载功能：原版游戏、Forge/Fabric/NeoForge、整合包与 Mod 资源。">
+<meta name="theme-color" content="#070a12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PCL ReBorn · 让 Minecraft 下载回来">
+<meta property="og:description" content="恢复 MC 下载，是 ReBorn 存在的理由；其余功能都排在它后面。">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="128x128" href="img/logo-128.png">
+<link rel="apple-touch-icon" href="img/apple-touch.png">
+<style>
+  :root{
+    --bg:#070a12;
+    --bg-soft:#0b1120;
+    --panel:rgba(255,255,255,.028);
+    --panel-2:rgba(255,255,255,.05);
+    --line:rgba(255,255,255,.09);
+    --line-strong:rgba(255,255,255,.17);
+    --text:#e9eefb;
+    --muted:#95a4bf;
+    --dim:#6b7a94;
+    --brand:#2f7cf6;
+    --brand-2:#63a4ff;
+    --ok:#37d39b;
+    --warn:#ffb84d;
+    --radius:18px;
+    --max:1120px;
+    --font:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;font-family:var(--font);color:var(--text);background:var(--bg);
+    line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+    background:
+      radial-gradient(900px 520px at 78% -8%,rgba(47,124,246,.20),transparent 62%),
+      radial-gradient(760px 460px at 4% 8%,rgba(99,164,255,.10),transparent 60%),
+      radial-gradient(700px 500px at 50% 108%,rgba(47,124,246,.10),transparent 66%);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 0%,#000 0%,transparent 72%);
+  }
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3,p,ul,dl,dd{margin:0}
+  ::selection{background:rgba(47,124,246,.35)}
+  .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 24px}
+
+  /* ---------- 顶栏 ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(7,10,18,.74);
+    border-bottom:1px solid transparent;
+    backdrop-filter:blur(16px) saturate(160%);
+    -webkit-backdrop-filter:blur(16px) saturate(160%);
+    transition:border-color .3s ease,background .3s ease;
+  }
+  header.scrolled{border-bottom-color:var(--line);background:rgba(7,10,18,.9)}
+  .nav{display:flex;align-items:center;gap:22px;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:.2px;flex:0 0 auto}
+  .brand img{width:28px;height:28px;display:block;border-radius:7px;flex:0 0 auto}
+  .brand b{font-size:15.5px}
+  .brand span{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .nav-links{display:flex;gap:4px;margin-left:auto}
+  .nav-links a{
+    font-size:13.5px;color:var(--muted);padding:8px 12px;border-radius:9px;
+    transition:color .2s ease,background .2s ease;
+  }
+  .nav-links a:hover{color:var(--text);background:var(--panel-2)}
+  .nav-repos{display:flex;gap:8px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--muted);padding:6px 10px;border:1px solid var(--line);
+    border-radius:999px;background:rgba(255,255,255,.02);white-space:nowrap;
+    transition:border-color .2s ease,color .2s ease,transform .2s ease;
+  }
+  .chip:hover{color:var(--text);border-color:var(--line-strong);transform:translateY(-1px)}
+  .chip svg{width:14px;height:14px;flex:0 0 auto}
+  .chip .star-num{font-variant-numeric:tabular-nums;color:var(--brand-2);font-weight:600}
+
+  /* ---------- 通用区块 ---------- */
+  main{display:block}
+  section{padding:88px 0;position:relative}
+  section[id]{scroll-margin-top:76px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-2);
+    font-weight:700;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:22px;height:1px;background:currentColor;opacity:.6}
+  h2{font-size:clamp(26px,3.4vw,38px);line-height:1.25;letter-spacing:-.02em;font-weight:800}
+  .lead{color:var(--muted);font-size:15.5px;max-width:64ch;margin-top:14px}
+  .section-head{margin-bottom:42px}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:78px 0 64px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+  .hero-grid>*,.purpose-grid>*,.download-grid>*,.repos>*,.cards>*{min-width:0}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--brand-2);
+    border:1px solid rgba(47,124,246,.4);background:rgba(47,124,246,.1);
+    padding:5px 12px;border-radius:999px;font-weight:600;margin-bottom:22px;
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 2.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{
+    font-size:clamp(34px,5.6vw,62px);line-height:1.08;letter-spacing:-.035em;font-weight:800;
+  }
+  h1 .grad{
+    background:linear-gradient(100deg,#8fc0ff 0%,#2f7cf6 52%,#63a4ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{
+    margin-top:22px;font-size:17px;color:var(--muted);max-width:56ch;
+  }
+  .hero-sub strong{color:var(--text);font-weight:600}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    height:46px;padding:0 22px;border-radius:12px;font-size:14.5px;font-weight:650;
+    border:1px solid var(--line);background:var(--panel-2);color:var(--text);
+    transition:transform .2s ease,border-color .2s ease,background .2s ease,box-shadow .25s ease;
+    cursor:pointer;white-space:nowrap;
+  }
+  .btn svg{width:17px;height:17px;flex:0 0 auto}
+  .btn:hover{transform:translateY(-2px);border-color:var(--line-strong);background:rgba(255,255,255,.08)}
+  .btn.primary{
+    background:linear-gradient(180deg,#3d8bff,#1f65e0);border-color:#5a9cff;
+    box-shadow:0 10px 30px -10px rgba(47,124,246,.85),inset 0 1px 0 rgba(255,255,255,.25);
+  }
+  .btn.primary:hover{background:linear-gradient(180deg,#4d96ff,#2470ec);box-shadow:0 14px 36px -12px rgba(47,124,246,.95)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:24px;font-size:12.5px;color:var(--dim)}
+  .hero-meta span{display:inline-flex;align-items:center;gap:6px}
+  .hero-meta span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--line-strong)}
+
+  /* 实机截图 */
+  .shot-lead{
+    margin:0;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line-strong);
+    background:var(--bg-soft);
+    box-shadow:0 36px 80px -42px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.03);
+    transform:perspective(1600px) rotateY(-4deg) rotateX(1.6deg);
+    transition:transform .6s cubic-bezier(.2,.7,.3,1),box-shadow .4s ease;
+  }
+  .shot-lead:hover{transform:perspective(1600px) rotateY(0) rotateX(0);box-shadow:0 44px 90px -44px rgba(0,0,0,1)}
+  .shot-lead img{display:block;width:100%;height:auto}
+  .shot-lead figcaption{
+    display:flex;align-items:center;gap:8px;
+    padding:9px 14px;font-size:11.5px;color:var(--muted);
+    background:rgba(6,9,16,.92);border-top:1px solid var(--line);
+  }
+  .shot-lead figcaption b{color:var(--brand-2);font-weight:600}
+
+  /* 数据条 */
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:72px;
+    background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .stat{background:rgba(10,15,27,.72);padding:20px 22px}
+  .stat dt{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+  .stat dd{margin-top:6px;font-size:15px;font-weight:650;letter-spacing:-.01em}
+  .stat dd small{color:var(--muted);font-weight:500;font-size:12.5px}
+
+  /* ---------- 核心宗旨 ---------- */
+  .purpose-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch}
+  .purpose-text p{color:var(--muted);font-size:15.5px;margin-top:16px}
+  .purpose-text p strong{color:var(--text)}
+  .quote{
+    margin-top:26px;padding:16px 18px;border-left:2px solid var(--brand);
+    background:linear-gradient(90deg,rgba(47,124,246,.1),transparent 70%);
+    color:var(--text);font-size:14.5px;border-radius:0 10px 10px 0;
+  }
+  .compare{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--panel)}
+  .compare-head{
+    display:grid;grid-template-columns:1fr 1fr;
+    font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);
+  }
+  .compare-head div{padding:12px 18px;font-weight:700}
+  .compare-head div:last-child{color:var(--brand-2);border-left:1px solid var(--line)}
+  .compare-row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);font-size:13.5px}
+  .compare-row:last-child{border-bottom:0}
+  .compare-row>div{padding:14px 18px;display:flex;align-items:center;gap:9px}
+  .compare-row>div:last-child{border-left:1px solid var(--line);background:rgba(47,124,246,.045)}
+  .flag{width:16px;height:16px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%}
+  .flag.no{color:#ff6b6b;background:rgba(255,107,107,.12)}
+  .flag.yes{color:var(--ok);background:rgba(55,211,155,.12)}
+  .flag svg{width:10px;height:10px}
+  .notice{
+    display:flex;gap:10px;margin-top:22px;padding:14px 16px;border-radius:12px;
+    border:1px solid rgba(255,184,77,.28);background:rgba(255,184,77,.06);
+    font-size:13px;color:#e8d3ad;
+  }
+  .notice svg{width:16px;height:16px;flex:0 0 auto;margin-top:3px;color:var(--warn)}
+
+  /* ---------- 功能 ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:18px}
+  .card{
+    position:relative;border:1px solid var(--line);border-radius:var(--radius);
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));
+    padding:24px 22px 22px;overflow:hidden;
+    transition:border-color .25s ease,transform .25s ease,background .25s ease;
+  }
+  .card:hover{border-color:var(--line-strong);transform:translateY(-3px);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))}
+  .card .ic{
+    width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;
+    border:1px solid rgba(47,124,246,.3);background:rgba(47,124,246,.1);color:var(--brand-2);
+  }
+  .card .ic svg{width:19px;height:19px}
+  .card h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card p{margin-top:9px;font-size:13.5px;color:var(--muted);line-height:1.68}
+  .tag{
+    font-size:10.5px;letter-spacing:.08em;padding:2px 7px;border-radius:5px;font-weight:700;
+    background:rgba(47,124,246,.16);color:var(--brand-2);border:1px solid rgba(47,124,246,.3);
+  }
+  .tag.core{background:rgba(55,211,155,.14);color:var(--ok);border-color:rgba(55,211,155,.32)}
+  .card.core-card{border-color:rgba(47,124,246,.32);background:linear-gradient(180deg,rgba(47,124,246,.1),rgba(47,124,246,.02))}
+  .card.core-card::after{
+    content:"";position:absolute;inset:-1px -1px auto;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(99,164,255,.85),transparent);
+  }
+
+  /* ---------- 界面截图 ---------- */
+  .shot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px}
+  .shot-grid>*{min-width:0}
+  .shot{
+    margin:0;border-radius:14px;overflow:hidden;
+    border:1px solid var(--line);background:var(--bg-soft);
+    transition:border-color .25s ease,transform .25s ease,box-shadow .25s ease;
+  }
+  .shot.wide{grid-column:1/-1}
+  .shot:hover{border-color:var(--line-strong);transform:translateY(-3px);box-shadow:0 24px 50px -30px rgba(0,0,0,.9)}
+  .shot img{display:block;width:100%;height:auto;background:var(--bg-soft)}
+  .shot figcaption{
+    display:flex;flex-direction:column;gap:3px;padding:13px 15px 15px;
+    border-top:1px solid var(--line);background:rgba(255,255,255,.022);
+  }
+  .shot figcaption b{font-size:13.5px;font-weight:650;color:var(--text)}
+  .shot figcaption span{font-size:12px;color:var(--dim);line-height:1.6}
+
+  /* ---------- 下载 ---------- */
+  .download-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:24px;align-items:start}
+  .panel{
+    border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  }
+  .panel h3{font-size:18px;font-weight:750;letter-spacing:-.01em}
+  .panel .sub{color:var(--muted);font-size:13.5px;margin-top:8px}
+  .dl-btns{display:grid;gap:10px;margin-top:22px}
+  .dl-btn{
+    display:flex;align-items:center;gap:13px;padding:14px 16px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);
+    transition:border-color .2s ease,background .2s ease,transform .2s ease;
+  }
+  .dl-btn:hover{border-color:var(--line-strong);background:rgba(255,255,255,.06);transform:translateY(-1px)}
+  .dl-btn.primary{
+    border-color:rgba(90,156,255,.55);
+    background:linear-gradient(180deg,rgba(47,124,246,.3),rgba(47,124,246,.14));
+  }
+  .dl-btn.primary:hover{background:linear-gradient(180deg,rgba(47,124,246,.4),rgba(47,124,246,.2))}
+  .dl-btn .ic{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--brand-2);flex:0 0 auto}
+  .dl-btn .ic svg{width:17px;height:17px}
+  .dl-btn .txt{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .dl-btn .txt b{font-size:14px;font-weight:650}
+  .dl-btn .txt small{font-size:12px;color:var(--dim)}
+  .dl-btn .go{margin-left:auto;color:var(--dim);flex:0 0 auto}
+  .dl-btn .go svg{width:15px;height:15px;display:block}
+  .hint{margin-top:18px;font-size:12.5px;color:var(--dim);line-height:1.75}
+  .hint code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;
+    background:rgba(255,255,255,.07);padding:2px 6px;border-radius:5px;color:#cfe0ff;
+  }
+  .specs{display:flex;flex-direction:column}
+  .spec{display:flex;align-items:baseline;gap:14px;padding:13px 0;border-bottom:1px dashed var(--line)}
+  .spec:last-child{border-bottom:0;padding-bottom:0}
+  .spec:first-child{padding-top:0}
+  .spec dt{flex:0 0 84px;font-size:12.5px;color:var(--dim)}
+  .spec dd{font-size:13.5px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .spec dd span{color:var(--muted);font-weight:500;font-size:12.5px}
+  .build{
+    margin-top:20px;padding:14px 16px;border-radius:12px;border:1px dashed var(--line-strong);
+    background:rgba(0,0,0,.28);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:12px;color:#b9cdf3;overflow-x:auto;white-space:nowrap;max-width:100%;
+  }
+  .build b{color:var(--ok);font-weight:600}
+  .panel,.repo,.card{overflow-wrap:anywhere}
+  .dl-btn .txt small{overflow-wrap:anywhere}
+
+  /* ---------- 仓库 ---------- */
+  .repos{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .repo{
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px;
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));
+    display:flex;flex-direction:column;gap:18px;
+    transition:border-color .25s ease,transform .25s ease;
+  }
+  .repo:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+  .repo-top{display:flex;align-items:center;gap:12px}
+  .repo-top .ic{
+    width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
+  }
+  .repo-top .ic svg{width:19px;height:19px}
+  .repo-top .name{font-size:14.5px;font-weight:700}
+  .repo-top .path{font-size:11.5px;color:var(--dim);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .repo-star{
+    margin-left:auto;display:inline-flex;align-items:center;gap:7px;
+    padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);font-size:13px;font-weight:700;color:var(--text);
+  }
+  .repo-star svg{width:14px;height:14px;color:#ffd166}
+  .repo-star .star-num{font-variant-numeric:tabular-nums}
+  .repo p{font-size:13px;color:var(--muted)}
+  .repo-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+  .repo-links a{
+    font-size:12.5px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);
+    color:var(--muted);transition:color .2s,border-color .2s,background .2s;
+  }
+  .repo-links a:hover{color:var(--text);border-color:var(--line-strong);background:rgba(255,255,255,.05)}
+  .repo-note{
+    margin-top:20px;display:flex;gap:10px;font-size:13px;color:var(--muted);
+    padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);
+  }
+  .repo-note svg{width:16px;height:16px;flex:0 0 auto;margin-top:3px;color:var(--brand-2)}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:44px 0 56px;margin-top:24px;background:rgba(0,0,0,.25)}
+  .foot{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-start}
+  .foot-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+  .foot-brand img{width:22px;height:22px;border-radius:6px}
+  .foot p{font-size:12.5px;color:var(--dim);margin-top:10px;max-width:52ch;line-height:1.8}
+  .foot-links{display:flex;flex-wrap:wrap;gap:18px;font-size:12.5px;color:var(--muted)}
+  .foot-links a:hover{color:var(--text)}
+  .foot-bottom{margin-top:26px;padding-top:20px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+
+  /* ---------- 入场动画 ---------- */
+  .reveal{opacity:0;transform:translateY(16px)}
+  .reveal.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:980px){
+    .hero-grid,.purpose-grid,.download-grid{grid-template-columns:1fr;gap:36px}
+    .shot-lead{transform:none}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .repos{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .nav-repos{margin-left:auto}
+  }
+  @media (max-width:680px){
+    section{padding:64px 0}
+    .hero{padding:56px 0 44px}
+    .wrap{padding:0 18px}
+    .brand span{display:none}
+    .nav{gap:12px}
+    .nav-links{display:none}
+    .nav-repos{margin-left:auto}
+    .nav-repos .chip{padding:6px 9px;font-size:12px}
+    .nav-repos .chip:nth-child(2){display:none}
+    .stats{grid-template-columns:1fr 1fr;margin-top:48px}
+    .stat{padding:16px}
+    .compare-row>div,.compare-head div{padding:12px 13px;font-size:12.5px}
+    .spec{flex-wrap:wrap;gap:2px 12px}
+    .spec dt{flex:0 0 auto}
+    .spec dd{flex:1 1 100%}
+    .panel{padding:22px}
+    .repo{padding:22px}
+    .foot{flex-direction:column}
+    .hero-meta{gap:8px 12px;font-size:12px}
+    .cta .btn{height:44px;padding:0 16px;font-size:14px}
+  }
+  @media (max-width:420px){
+    .repo-top{flex-wrap:wrap}
+    .repo-star{margin-left:0}
+    .navbar,.nav-repos{gap:6px}
+    .build{white-space:normal;word-break:break-all}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <img src="img/logo-64.png" alt="" width="28" height="28" decoding="async">
+      <b>PCL ReBorn</b>
+      <span>Plain Craft Launcher</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#purpose">核心宗旨</a>
+      <a href="#features">主要功能</a>
+      <a href="#shots">界面</a>
+      <a href="#download">下载</a>
+      <a href="#repos">仓库</a>
+    </nav>
+    <div class="nav-repos">
+      <a class="chip" href="https://github.com/Cherry5033MC/PCL-ReBorn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub <span class="star-num" data-stars="github">1</span>
+      </a>
+      <a class="chip" href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.3a6.7 6.7 0 100 13.4A6.7 6.7 0 008 1.3zm3.2 5.1L8.6 11a.7.7 0 01-.6.35H5.2a.7.7 0 010-1.4h2.3l2.2-3.9a.7.7 0 111.2.75z"/></svg>
+        Gitee <span class="star-num" data-stars="gitee">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <span class="badge"><i></i>第三方修改版 · 开源 · 基于 PCL2 2.99.0.0</span>
+          <h1>让 Minecraft 下载<br><span class="grad">回到它本该在的地方。</span></h1>
+          <p class="hero-sub">
+            Plain Craft Launcher 2 <strong>ReBorn</strong> 是 PCL2 的社区修改版。
+            它存在的理由只有一件——把官方版出于合规考量关闭的 <strong>MC 下载功能重新打开</strong>。
+            其余功能，都排在它后面。
+          </p>
+          <div class="cta">
+            <a class="btn primary" href="#download">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+              下载最新版
+            </a>
+            <a class="btn" href="https://github.com/Cherry5033MC/PCL-ReBorn" target="_blank" rel="noopener">GitHub 仓库</a>
+            <a class="btn" href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn" target="_blank" rel="noopener">Gitee 仓库</a>
+          </div>
+          <div class="hero-meta">
+            <span>v2.99.0.0-reborn.1.1.1.0(3.a)</span>
+            <span>Windows 7 SP1+</span>
+            <span>.NET Framework 4.8</span>
+            <span>单文件免安装</span>
+          </div>
+        </div>
+
+        <figure class="shot-lead" style="margin:0">
+          <img src="img/shot-download.jpg" width="1120" height="685" loading="eager" decoding="async"
+               alt="PCL ReBorn 1.1.1.0 的下载页：左侧为原版游戏、社区资源、Mod、整合包、数据包、资源包、光影包入口，右侧列出正式版、预览版、远古版与愚人节版可选。">
+          <figcaption><b>下载</b> 原版游戏 / 加载器 / 整合包 / Mod / 资源包 / 光影 · 全部可下载</figcaption>
+        </figure>
+      </div>
+
+      <dl class="stats reveal">
+        <div class="stat"><dt>最新版本</dt><dd>reborn.1.1.1.0<small> (3.a)</small></dd></div>
+        <div class="stat"><dt>仓库</dt><dd>GitHub + Gitee <small>双源</small></dd></div>
+        <div class="stat"><dt>运行环境</dt><dd>.NET Framework 4.8</dd></div>
+        <div class="stat"><dt>发行形式</dt><dd>单文件 <small>免安装</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ 核心宗旨 ============ -->
+  <section id="purpose">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why ReBorn</span>
+        <h2>核心宗旨：把「下载」还回来</h2>
+      </div>
+      <div class="purpose-grid">
+        <div class="purpose-text reveal">
+          <p>
+            从 PCL2 2.99.0.0 起，官方版以「遵守相关法律法规」为由关闭了 Minecraft 下载入口：
+            进不去游戏安装，装不了加载器，整合包和 Mod 资源也一并失效。
+          </p>
+          <p>
+            ReBorn 这个项目的全部动机，就是<strong>把这条链路重新接通</strong>。
+            它不是在做一个「更好用的启动器」，而是把被移除的能力原样补回去——
+            原版游戏、加载器、整合包、资源站，一条不少。
+          </p>
+          <p>
+            在此之上的 Mod 前置补全、AI 日志分析、自动更新，都是<strong>其次</strong>的增益，
+            而不是这个项目存在的理由。
+          </p>
+          <div class="quote">恢复下载，是 ReBorn 的第一目标。其余改动都只是附赠。</div>
+          <div class="notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+            <span>请自行确认并遵守所在地的法律法规。ReBorn 仅恢复被移除的功能，不对你的使用行为负责。</span>
+          </div>
+        </div>
+
+        <div class="compare reveal" aria-label="官方版与 ReBorn 的功能对照">
+          <div class="compare-head"><div>官方 PCL2 2.99</div><div>PCL ReBorn</div></div>
+          <div class="compare-row">
+            <div><span class="flag no"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3L3 9M3 3l6 6"/></svg></span>安装原版游戏</div>
+            <div><span class="flag yes"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8.5 2 5.5"/></svg></span>安装原版游戏</div>
+          </div>
+          <div class="compare-row">
+            <div><span class="flag no"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3L3 9M3 3l6 6"/></svg></span>安装 Forge / Fabric</div>
+            <div><span class="flag yes"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8.5 2 5.5"/></svg></span>Forge / Fabric / NeoForge / LiteLoader</div>
+          </div>
+          <div class="compare-row">
+            <div><span class="flag no"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3L3 9M3 3l6 6"/></svg></span>安装整合包</div>
+            <div><span class="flag yes"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8.5 2 5.5"/></svg></span>安装整合包</div>
+          </div>
+          <div class="compare-row">
+            <div><span class="flag no"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 3L3 9M3 3l6 6"/></svg></span>下载 Mod / 资源包 / 光影</div>
+            <div><span class="flag yes"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8.5 2 5.5"/></svg></span>Modrinth · CurseForge 全量</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 主要功能 ============ -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>恢复下载之后，顺手做的事</h2>
+        <p class="lead">以下功能按重要程度排列。它们让 ReBorn 不止于「能用」，但这些都不是项目的出发点。</p>
+      </div>
+
+      <div class="cards">
+        <article class="card core-card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></div>
+          <h3>MC 下载 <span class="tag core">核心</span></h3>
+          <p>原版游戏、Forge / Fabric / NeoForge / LiteLoader / OptiFine 加载器、整合包、Mod、资源包、光影、数据包，全部恢复为可直接安装。</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.8 1.8"/><path d="M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.8-1.8"/></svg></div>
+          <h3>Mod 前置自动补全</h3>
+          <p>读取 Modrinth / CurseForge 的前置信息，递归补齐缺失的前置，并按游戏版本与加载器挑选合适版本，自动排除已安装项。</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div>
+          <h3>AI 日志分析</h3>
+          <p>游戏崩溃后，在崩溃窗口点「分析日志」，把日志交给 OpenAI 兼容接口解读。填自己的 API 地址、密钥与模型即可，模型列表可从接口自动拉取。</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3.5-7.1"/><path d="M21 3v6h-6"/></svg></div>
+          <h3>GitHub + Gitee 双源更新</h3>
+          <p>并行查询两个仓库的 Release，取版本更高的一边下载，退出时自动替换旧文件并重启，国内也有可用速度。</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg></div>
+          <h3>百宝箱</h3>
+          <p>「今日人品」以日期 + 用户名为种子，同一天结果稳定；「自定义下载」提供多线程下载引擎、任务栏进度与直链补全，可下载任意文件。</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8"/><path d="M12 3a15 15 0 010 18a15 15 0 010-18z"/></svg></div>
+          <h3>多语言与语言包（开发中）</h3>
+          <p>界面文本全部走语言文件，内置简体 / 繁体 / 英文，支持导入 ZIP 语言包并调整优先级。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 界面实机截图 ============ -->
+  <section id="shots">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Screenshots</span>
+        <h2>1.1.1.0 实机界面</h2>
+        <p class="lead">以下截图取自 <strong>2.99.0.0-reborn.1.1.1.0(3.a)</strong> 发行版</p>
+      </div>
+
+      <div class="shot-grid">
+        <figure class="shot wide reveal">
+          <img src="img/shot-launch.jpg" width="1120" height="685" loading="lazy" decoding="async"
+               alt="启动页：左侧为版本列表与玩家信息，中间是启动游戏按钮，右侧为版本管理入口。">
+          <figcaption><b>启动</b><span>多版本并存，正版 / 离线登录一键切换，右侧集中管理已安装的版本。</span></figcaption>
+        </figure>
+
+        <figure class="shot reveal">
+          <img src="img/shot-mod.jpg" width="1120" height="685" loading="lazy" decoding="async"
+               alt="Mod 搜索页：可按名称、来源、游戏版本与类型筛选，列表显示下载量、更新时间与来源站点。">
+          <figcaption><b>社区资源 · Mod</b><span>Modrinth 与 CurseForge 合并检索，可按游戏版本与加载器筛选。</span></figcaption>
+        </figure>
+
+        <figure class="shot reveal">
+          <img src="img/shot-modpack.jpg" width="1120" height="685" loading="lazy" decoding="async"
+               alt="整合包搜索页：Fabulously Optimized、RLCraft、All the Mods 10 等整合包列表，含加载器与版本信息。">
+          <figcaption><b>整合包</b><span>一键安装整合包，加载器与依赖自动补齐。</span></figcaption>
+        </figure>
+
+        <figure class="shot reveal">
+          <img src="img/shot-settings.jpg" width="1120" height="685" loading="lazy" decoding="async"
+               alt="设置页：启动选项、内存分配、版本隔离、游戏窗口标题等可调项。">
+          <figcaption><b>设置</b><span>内存分配、版本隔离、窗口标题等常用项集中在一页。</span></figcaption>
+        </figure>
+
+        <figure class="shot reveal">
+          <img src="img/shot-more.jpg" width="1120" height="685" loading="lazy" decoding="async"
+               alt="更多页：社区教程、整合包制作指南、资源安装指南、百宝箱与反馈入口。">
+          <figcaption><b>更多</b><span>社区教程、安装指南与百宝箱工具入口。</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 下载 ============ -->
+  <section id="download">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Download</span>
+        <h2>下载</h2>
+        <p class="lead">单文件、免安装。建议放在一个独立的空文件夹里运行，PCL 会在同目录生成日志与缓存。</p>
+      </div>
+
+      <div class="download-grid">
+        <div class="panel reveal">
+          <h3>Plain Craft Launcher 2.exe</h3>
+          <p class="sub">选择离你更近的源。两个源的发行包内容一致。</p>
+          <div class="dl-btns">
+            <a class="dl-btn primary" href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn/releases/download/2.99.0.0-reborn.1.1.1.0(3.a)/Plain%20Craft%20Launcher%202.exe">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg></span>
+              <span class="txt"><b>Gitee 下载</b><small>国内推荐 · 2.99.0.0-reborn.1.1.1.0(3.a)</small></span>
+              <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
+            </a>
+            <a class="dl-btn" href="https://github.com/Cherry5033MC/PCL-ReBorn/releases/latest">
+              <span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span>
+              <span class="txt"><b>GitHub 下载</b><small>Latest Release · 源码与历史版本</small></span>
+              <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
+            </a>
+            <a class="dl-btn" href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn/releases">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v8"/><path d="M8 12h8"/><circle cx="12" cy="12" r="9"/></svg></span>
+              <span class="txt"><b>全部版本</b><small>Gitee Releases 列表</small></span>
+              <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span>
+            </a>
+          </div>
+          <p class="hint">
+            首次运行如提示缺少运行库，请安装 <strong>.NET Framework 4.8</strong>（Win10 1903+ 已内置）。
+            不要放在 <code>Temp</code> 或压缩包内直接运行。
+          </p>
+        </div>
+
+        <div class="panel reveal">
+          <h3>版本信息</h3>
+          <dl class="specs">
+            <div class="spec"><dt>版本号</dt><dd>2.99.0.0-reborn.1.1.1.0(3.a) <span>· 基于 PCL2 2.99.0.0</span></dd></div>
+            <div class="spec"><dt>发布日期</dt><dd>2026-11-22</dd></div>
+            <div class="spec"><dt>文件</dt><dd>Plain Craft Launcher 2.exe <span>· 单文件</span></dd></div>
+            <div class="spec"><dt>系统要求</dt><dd>Windows 7 SP1 及以上 <span>· 64 位</span></dd></div>
+            <div class="spec"><dt>运行环境</dt><dd>.NET Framework 4.8</dd></div>
+            <div class="spec"><dt>体积</dt><dd>约 6.3 MB</dd></div>
+          </dl>
+          <p class="hint" style="margin-top:18px">想自己编译？源码完整可构建，不需要 Visual Studio：</p>
+          <div class="build"><b>build.bat</b> &nbsp;或&nbsp; <b>./build.sh</b> &nbsp;# 需要 .NET SDK 9+、net48 引用程序集</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 仓库 ============ -->
+  <section id="repos">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Repositories</span>
+        <h2>双仓库，同一份代码</h2>
+        <p class="lead">GitHub 为主站，Gitee 为国内镜像。两边同时发布，自动更新会取版本更高的一边。</p>
+      </div>
+
+      <div class="repos">
+        <article class="repo reveal">
+          <div class="repo-top">
+            <span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></span>
+            <div>
+              <div class="name">GitHub</div>
+              <div class="path">Cherry5033MC / PCL-ReBorn</div>
+            </div>
+            <span class="repo-star" title="GitHub Star 数">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>
+              <span class="star-num" data-stars="github">1</span>
+            </span>
+          </div>
+          <p>主仓库。源码、Issue、Release 与自动更新构建均在此发布。</p>
+          <div class="repo-links">
+            <a href="https://github.com/Cherry5033MC/PCL-ReBorn" target="_blank" rel="noopener">仓库主页 →</a>
+            <a href="https://github.com/Cherry5033MC/PCL-ReBorn/issues" target="_blank" rel="noopener">Issues</a>
+            <a href="https://github.com/Cherry5033MC/PCL-ReBorn/releases" target="_blank" rel="noopener">Releases</a>
+          </div>
+        </article>
+
+        <article class="repo reveal">
+          <div class="repo-top">
+            <span class="ic"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.3a6.7 6.7 0 100 13.4A6.7 6.7 0 008 1.3zm3.2 5.1L8.6 11a.7.7 0 01-.6.35H5.2a.7.7 0 010-1.4h2.3l2.2-3.9a.7.7 0 111.2.75z"/></svg></span>
+            <div>
+              <div class="name">Gitee</div>
+              <div class="path">Cherry5033MC_gitee / PCL-ReBorn</div>
+            </div>
+            <span class="repo-star" title="Gitee Star 数">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>
+              <span class="star-num" data-stars="gitee">0</span>
+            </span>
+          </div>
+          <p>国内镜像。用于加速下载与自动更新， Releases 与主站同步。</p>
+          <div class="repo-links">
+            <a href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn" target="_blank" rel="noopener">仓库主页 →</a>
+            <a href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn/issues" target="_blank" rel="noopener">Issues</a>
+            <a href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn/releases" target="_blank" rel="noopener">Releases</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="repo-note reveal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>ReBorn 特有的问题请提交到本项目的 Issue，<strong>不要</strong>提交到 PCL 官方仓库。提 Issue 前请先搜索已有问题，并附上启动器导出的错误报告或 <code style="font-size:12px;background:rgba(255,255,255,.07);padding:2px 5px;border-radius:4px">Log1~5.txt</code>。</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="foot-brand">
+          <img src="img/logo-64.png" alt="" width="22" height="22" decoding="async">
+          PCL ReBorn
+        </div>
+        <p>
+          第三方修改版，与龙腾猫跃官方无关联。原作者：龙腾猫跃 ｜ ReBorn 维护：Cherry5033MC。<br>
+          PCL2 及其源码版权归原作者所有，本项目遵循原版许可，仅供学习交流。
+        </p>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/Cherry5033MC/PCL-ReBorn" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://gitee.com/Cherry5033MC_gitee/PCL-ReBorn" target="_blank" rel="noopener">Gitee</a>
+        <a href="https://github.com/Cherry5033MC/PCL-ReBorn/issues" target="_blank" rel="noopener">反馈</a>
+        <a href="#download">下载</a>
+        <a href="#top">回到顶部</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> PCL ReBorn</span>
+      <span>非官方项目 · 请遵守当地法律法规与 Minecraft 使用条款</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* 年份 */
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  /* 顶栏滚动状态 */
+  var header = document.querySelector("header");
+  var onScroll = function () {
+    header.classList.toggle("scrolled", window.scrollY > 8);
+  };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  /* 入场动画 */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* 双仓库 Star 数（实时拉取，失败时保留 HTML 中的静态值） */
+  var GH_API = "https://api.github.com/repos/Cherry5033MC/PCL-ReBorn";
+  var GH_BADGE = "https://img.shields.io/github/stars/Cherry5033MC/PCL-ReBorn.json";
+  var GE_API = "https://gitee.com/api/v5/repos/Cherry5033MC_gitee/PCL-ReBorn";
+
+  function paint(key, count) {
+    document.querySelectorAll('[data-stars="' + key + '"]').forEach(function (el) {
+      el.textContent = Number(count).toLocaleString("zh-CN");
+      var box = el.closest(".chip, .repo-star");
+      if (box) box.setAttribute("title", count + " Stars · 点击查看仓库");
+    });
+  }
+
+  function getJSON(url, options) {
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 8000);
+    return fetch(url, Object.assign({ signal: controller.signal, cache: "no-store" }, options || {}))
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  /* GitHub：直接用 API 在本地 file:// 打开时会被 CORS 拦截，因此优先走 shields.io 的 JSON 端点 */
+  getJSON(GH_BADGE)
+    .then(function (data) {
+      if (data && data.value && /^\d+$/.test(String(data.value))) paint("github", data.value);
+      else throw new Error("badge");
+    })
+    .catch(function () {
+      return getJSON(GH_API, { headers: { Accept: "application/vnd.github+json" } })
+        .then(function (data) { paint("github", data.stargazers_count); });
+    })
+    .catch(function () { /* 保留静态值 */ });
+
+  /* Gitee：OpenAPI 允许跨域，直接读 */
+  getJSON(GE_API)
+    .then(function (data) {
+      if (typeof data.stargazers_count === "number") paint("gitee", data.stargazers_count);
+    })
+    .catch(function () { /* 保留静态值 */ });
+})();
+</script>
+</body>
+</html>

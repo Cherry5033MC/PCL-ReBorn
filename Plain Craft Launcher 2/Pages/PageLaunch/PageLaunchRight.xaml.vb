@@ -1,4 +1,4 @@
-Imports System.Windows.Threading
+﻿Imports System.Windows.Threading
 
 Public Class PageLaunchRight
     Implements IRefreshable, IDispatcherUnhandledException
@@ -144,7 +144,7 @@ Public Class PageLaunchRight
             Else
                 '缓存不可用
                 Logger.Info("主页自定义数据来源：联网全新下载")
-                Hint("正在加载主页……")
+                Hint(Lang("Pages.PageLaunch.PageLaunchRight_xaml.031"))
                 RunInUiWait(Sub() LoadContent(Nothing)) '在加载结束前清空页面
                 Settings.Set("CacheSavedPageVersion", "")
                 OnlineLoader.Start((Url, True)) '下载完成后将会再次触发更新
@@ -270,7 +270,7 @@ Public Class PageLaunchRight
         If ModeDebug OrElse Settings.Get(Of Integer)("UiCustomType") = 1 Then
             Logger.Warn(ex, "加载主页失败")
             If MyMsgBox(If(TypeOf ex Is UnauthorizedAccessException, ex.Message, $"主页内容编写有误，请根据下列错误信息进行检查：{vbCrLf}{ex.GetDisplay(False)}"),
-                        "加载主页失败", "重试", "取消") = 1 Then ForceRefresh()
+                        Lang("Pages.PageLaunch.PageLaunchRight_xaml.047"), Lang("Pages.PageLaunch.PageLaunchRight_xaml.049"), Lang("FormMain_xaml.045")) = 1 Then ForceRefresh()
         Else
             Logger.Error(ex, "加载主页失败", LogBehavior.Toast)
         End If

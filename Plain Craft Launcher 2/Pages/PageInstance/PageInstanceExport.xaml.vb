@@ -1,4 +1,4 @@
-Public Class ExportOption
+﻿Public Class ExportOption
     Public Property Title As String
     Public Property Description As String
     Public Property Rules As String
@@ -24,7 +24,7 @@ Public Class PageInstanceExport
         AniControlEnabled += 1
         If Not PathUtils.IsSame(CurrentInstance, PageInstanceLeft.Instance.PathVersion) Then RefreshAll() '切换到了另一个版本，重置页面
         CustomEventService.SetEventData(BtnAdvancedHelp,
-            If(BuildType = BuildTypes.Release, "指南/整合包制作 - Public.json", "指南/整合包制作 - Snapshot.json"))
+            If(BuildType = BuildTypes.Release, Lang("Pages.PageInstance.PageInstanceExport_xaml.001"), Lang("Pages.PageInstance.PageInstanceExport_xaml.002")))
         AniControlEnabled -= 1
     End Sub
     Public Sub RefreshAll() Implements IRefreshable.Refresh
@@ -76,7 +76,7 @@ Public Class PageInstanceExport
                     If Not SubFolder.EnumerateFileSystemInfos().Any() Then Continue For
                     Dim NewCheckBox As New MyCheckBox With {. _
                         Tag = New ExportOption With {.Title = SubFolder.Name, .DefaultChecked = True, .Rules = StringUtils.LikePatternEscape($"{Folder}/{SubFolder.Name}/")}}
-                    If AcceptCompressedFile Then GetExportOption(NewCheckBox).Description = "文件夹"
+                    If AcceptCompressedFile Then GetExportOption(NewCheckBox).Description = Lang("Modules.Minecraft.ModMinecraft.001")
                     If Panel Is PanOptionsSaves Then GetExportOption(NewCheckBox).Description = SubFolder.LastWriteTime.ToString("yyyy'/'MM'/'dd HH':'mm")
                     Panel.Children.Add(NewCheckBox)
                 Next
@@ -221,13 +221,13 @@ Public Class PageInstanceExport
                 BtnOverrideCancel.Visibility = Visibility.Collapsed
                 PanOptions.Visibility = Visibility.Visible
                 CardOptions.Inlines.Clear()
-                CardOptions.Inlines.Add(New Run("导出内容列表") With {.FontWeight = FontWeights.Bold})
+                CardOptions.Inlines.Add(New Run(Lang("Pages.PageInstance.PageInstanceExport_xaml.009")) With {.FontWeight = FontWeights.Bold})
             Else
                 BtnOverrideCancel.Visibility = Visibility.Visible
                 PanOptions.Visibility = Visibility.Collapsed
                 CardOptions.Inlines.Clear()
-                CardOptions.Inlines.Add(New Run("导出内容列表:    ") With {.FontWeight = FontWeights.Bold})
-                CardOptions.Inlines.Add(New Run("从配置文件中读取") With {.FontWeight = FontWeights.Normal})
+                CardOptions.Inlines.Add(New Run(Lang("Pages.PageInstance.PageInstanceExport_xaml.010")) With {.FontWeight = FontWeights.Bold})
+                CardOptions.Inlines.Add(New Run(Lang("Pages.PageInstance.PageInstanceExport_xaml.011")) With {.FontWeight = FontWeights.Normal})
             End If
         End Set
     End Property
@@ -244,8 +244,8 @@ Public Class PageInstanceExport
         Else
             '从当前勾选的所有选项中获取所有规则行
             Yield ""
-            Yield "# 修改下方的规则以控制需要导出的内容。"
-            Yield "# 以 ! 开头以反选。可以使用 *、?、[] 通配符。靠后的行覆盖靠前的。"
+            Yield Lang("Pages.PageInstance.PageInstanceExport_xaml.012")
+            Yield Lang("Pages.PageInstance.PageInstanceExport_xaml.013")
             Yield ""
             For Each CheckBox In GetAllOptions(False)
                 If Not CheckBox.Checked Then Continue For
@@ -270,7 +270,7 @@ Public Class PageInstanceExport
                 Next
                 Yield ""
             Next
-            Yield "# 排除的文件"
+            Yield Lang("Pages.PageInstance.PageInstanceExport_xaml.014")
             Yield "!*.log"
             Yield "!*.dat_old"
             Yield "!*.BakaCoreInfo"
@@ -295,8 +295,8 @@ Public Class PageInstanceExport
         Else
             '从当前勾选的所有选项中获取所有规则行
             Yield ""
-            Yield "# 如果想将额外的文件自动放到压缩包根目录中，可以将它们的路径写在下方。"
-            Yield "# 必须是完整路径。每行中，若以 \ 结尾则代表是文件夹，不以 \ 结尾则代表是文件。"
+            Yield Lang("Pages.PageInstance.PageInstanceExport_xaml.015")
+            Yield Lang("Pages.PageInstance.PageInstanceExport_xaml.016")
             Yield ""
         End If
     End Function
@@ -322,7 +322,7 @@ Public Class PageInstanceExport
     '保存配置文件
     Private Sub ExportConfig() Handles BtnAdvancedExport.Click
         Try
-            Dim ConfigPath As String = Dialogs.SaveFile("选择文件位置", "export_config.txt", Settings.Get(Of String)("CacheExportConfig"), {("txt", "整合包导出配置")})
+            Dim ConfigPath As String = Dialogs.SaveFile(Lang("Pages.PageInstance.PageInstanceExport_xaml.017"), "export_config.txt", Settings.Get(Of String)("CacheExportConfig"), {("txt", Lang("Pages.PageInstance.PageInstanceExport_xaml.018"))})
             If ConfigPath Is Nothing Then Return
             Settings.Set("CacheExportConfig", ConfigPath)
             Dim ConfigLines As New List(Of String)
@@ -333,25 +333,25 @@ Public Class PageInstanceExport
             ConfigLines.Add($"# 当版本设置中选择了 {vbLQ}使用版本文件夹中的 Java{vbRQ} 时，是否打包版本文件夹中的 Java。")
             ConfigLines.Add("IncludeJava:" & CheckOptionsJava.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 是否打包正式版 PCL，以便没有启动器的玩家安装整合包。")
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.020"))
             ConfigLines.Add("IncludeLauncher:" & CheckOptionsPcl.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 是否打包 PCL 个性化内容，例如功能隐藏设置、主页、背景音乐和图片等。")
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.021"))
             ConfigLines.Add("IncludeLauncherCustom:" & CheckOptionsPclCustom.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 是否将 Mod、资源包、光影包的文件直接放入整合包中，这样在导入时就无需联网下载它们。")
-            ConfigLines.Add("# 建议仅在无法稳定连接 CurseForge 或 Modrinth 时才考虑启用。")
-            ConfigLines.Add("# 二次分发可能违反使用协议，请尽量不要公开发布包含资源文件的整合包！")
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.022"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.023"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.024"))
             ConfigLines.Add("DontCheckHostedAssets:" & CheckAdvancedInclude.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 若资源未在 Modrinth 上托管，则将其原始文件直接放入整合包中。")
-            ConfigLines.Add("# 如果你想将整合包上传到 Modrinth，这能帮助你分辨哪些文件未在 Modrinth 上托管。")
-            ConfigLines.Add("# 此选项与 DontCheckHostedAssets 冲突。")
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.025"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.026"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.027"))
             ConfigLines.Add("ModrinthUploadMode:" & CheckAdvancedModrinth.Checked)
             ConfigLines.Add("")
-            ConfigLines.Add("# 导出的文件的存放位置。")
-            ConfigLines.Add("# 若设置了此项，在导出时会直接将文件放到此路径，不会弹窗要求选择。")
-            ConfigLines.Add("# 若 IncludeLauncher 为 True，应以 .zip 结尾；若为 False，应以 .mrpack 结尾。")
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.028"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.029"))
+            ConfigLines.Add(Lang("Pages.PageInstance.PageInstanceExport_xaml.030"))
             ConfigLines.Add("PackPath:" & If(ConfigPackPath, ""))
             ConfigLines.Add("")
             '导出内容段
@@ -362,7 +362,7 @@ Public Class PageInstanceExport
             ConfigLines.AddRange(GetExtraFileLines())
             '结束
             FileUtils.Write(ConfigPath, ConfigLines.Join(vbCrLf))
-            Hint("已保存配置文件：" & ConfigPath, HintType.Green)
+            Hint(Lang("Pages.PageInstance.PageInstanceExport_xaml.031") & ConfigPath, HintType.Green)
             OpenExplorer(ConfigPath)
         Catch ex As Exception
             Logger.Error(ex, "保存配置失败", LogBehavior.Alert)
@@ -371,7 +371,7 @@ Public Class PageInstanceExport
     '读取配置文件
     Private Sub ImportConfig() Handles BtnAdvancedImport.Click
         Try
-            Dim ConfigPath As String = Dialogs.SelectFile("选择配置文件", False, Settings.Get(Of String)("CacheExportConfig"), {({"txt"}, "整合包导出配置")}).FirstOrDefault()
+            Dim ConfigPath As String = Dialogs.SelectFile(Lang("Pages.PageInstance.PageInstanceExport_xaml.033"), False, Settings.Get(Of String)("CacheExportConfig"), {({"txt"}, Lang("Pages.PageInstance.PageInstanceExport_xaml.018"))}).FirstOrDefault()
             If String.IsNullOrEmpty(ConfigPath) Then Return
             Settings.Set("CacheExportConfig", ConfigPath)
             Dim Segments As String() = FileUtils.ReadAsString(ConfigPath).Split(Sperator)
@@ -400,7 +400,7 @@ Public Class PageInstanceExport
                 ExtraFiles = Nothing
             End If
             '结束
-            Hint("已读取配置文件：" & ConfigPath, HintType.Green)
+            Hint(Lang("Pages.PageInstance.PageInstanceExport_xaml.034") & ConfigPath, HintType.Green)
         Catch ex As Exception
             Logger.Error(ex, "读取配置失败", LogBehavior.Alert)
         End Try
@@ -440,15 +440,15 @@ Public Class PageInstanceExport
                 Logger.Info($"使用配置文件中指定的导出路径：{ConfigPackPath}")
             Catch ex As Exception
                 Logger.Warn(ex, $"无法使用配置文件中指定的导出路径（{ConfigPackPath}）")
-                If MyMsgBox($"指定的路径：{ConfigPackPath}{vbCrLf}{vbCrLf}{ex.GetDisplay(True)}", "无法使用配置文件中指定的导出路径", "确定", "取消") = 2 Then Return
+                If MyMsgBox($"指定的路径：{ConfigPackPath}{vbCrLf}{vbCrLf}{ex.GetDisplay(True)}", Lang("Pages.PageInstance.PageInstanceExport_xaml.041"), Lang("FormMain_xaml.044"), Lang("FormMain_xaml.045")) = 2 Then Return
             End Try
         End If
         If PackPath Is Nothing Then
             Dim Extensions As New List(Of (Extension As String, Display As String))
-            If Not CheckOptionsPcl.Checked AndAlso CheckAdvancedModrinth.Checked Then Extensions.Add(("mrpack", "Modrinth 整合包文件"))
-            Extensions.Add(("zip", "压缩文件"))
-            If Not CheckOptionsPcl.Checked AndAlso Not CheckAdvancedModrinth.Checked Then Extensions.Add(("mrpack", "Modrinth 整合包文件"))
-            PackPath = Dialogs.SaveFile("选择导出位置",
+            If Not CheckOptionsPcl.Checked AndAlso CheckAdvancedModrinth.Checked Then Extensions.Add(("mrpack", Lang("Pages.PageInstance.PageInstanceExport_xaml.042")))
+            Extensions.Add(("zip", Lang("Pages.PageInstance.PageInstanceExport_xaml.043")))
+            If Not CheckOptionsPcl.Checked AndAlso Not CheckAdvancedModrinth.Checked Then Extensions.Add(("mrpack", Lang("Pages.PageInstance.PageInstanceExport_xaml.042")))
+            PackPath = Dialogs.SaveFile(Lang("Pages.PageInstance.PageInstanceExport_xaml.044"),
                 PackName & If(String.IsNullOrEmpty(TextExportVersion.Text), "", " " & TextExportVersion.Text), filter:=Extensions)
             Logger.Info($"手动指定的导出路径：{PackPath}")
         End If
@@ -476,7 +476,7 @@ Public Class PageInstanceExport
 #Region "准备 PCL 文件"
 
         If BuildType <> BuildTypes.Release AndAlso IncludePCL Then
-            Loaders.Add(New LoaderTask(Of Integer, Integer)("下载 PCL 正式版",
+            Loaders.Add(New LoaderTask(Of Integer, Integer)(Lang("Pages.PageInstance.PageInstanceExport_xaml.048"),
             Sub(Loader As LoaderTask(Of Integer, Integer))
                 DownloadLatestPCL(Loader)
                 FileUtils.Copy(PathTemp & "Latest.exe", CacheFolder & "Plain Craft Launcher.exe")
@@ -487,7 +487,7 @@ Public Class PageInstanceExport
 
 #Region "复制文件"
 
-        Loaders.Add(New LoaderTask(Of Integer, List(Of LocalResourceFile))("复制导出内容",
+        Loaders.Add(New LoaderTask(Of Integer, List(Of LocalResourceFile))(Lang("Pages.PageInstance.PageInstanceExport_xaml.050"),
         Sub(Loader As LoaderTask(Of Integer, List(Of LocalResourceFile)))
             Loader.Output = New List(Of LocalResourceFile)
             '复制版本文件
@@ -537,7 +537,7 @@ Public Class PageInstanceExport
             '复制 Java
             If IncludeJava Then
                 Dim JavaToExport = SelectOrDownloadJava(TargetInstance, False, Loader.CreateCancellationToken, Loader.CreateSyncProgressProvider(0.85, 0.93))
-                If JavaToExport Is Nothing Then Throw New FileNotFoundException("版本文件夹中没有找到可导出的 Java。")
+                If JavaToExport Is Nothing Then Throw New FileNotFoundException(Lang("Pages.PageInstance.PageInstanceExport_xaml.052"))
                 Dim JavaFolder = PathUtils.RemoveLastPart(JavaToExport.Folder)
                 Dim DestFolder As String = Path.Combine(OverridesFolder, JavaFolder.AfterFirst(TargetInstance.PathVersion, True))
                 DirectoryUtils.Copy(JavaFolder, DestFolder)
@@ -583,7 +583,7 @@ Public Class PageInstanceExport
 
 #Region "联网检查"
 
-        Loaders.Add(New LoaderTask(Of List(Of LocalResourceFile), Dictionary(Of LocalResourceFile, List(Of String)))("联网获取文件信息",
+        Loaders.Add(New LoaderTask(Of List(Of LocalResourceFile), Dictionary(Of LocalResourceFile, List(Of String)))(Lang("Pages.PageInstance.PageInstanceExport_xaml.057"),
         Sub(Loader As LoaderTask(Of List(Of LocalResourceFile), Dictionary(Of LocalResourceFile, List(Of String))))
             Loader.Output = New Dictionary(Of LocalResourceFile, List(Of String))
             If Not CheckHostedAssets Then Logger.Info($"要求跳过联网获取步骤") : Return
@@ -654,15 +654,15 @@ Public Class PageInstanceExport
 
             '若失败，确认是否继续
             If FailedExceptions.Count = 1 Then
-                If MyMsgBox("联网获取部分文件信息失败，是否继续导出？" & vbCrLf & vbCrLf &
-                            "若继续，无法获取信息的文件将被直接打包。" & vbCrLf &
-                            "由于二次分发可能违反使用协议，请尽量不要公开发布导出的整合包！",
-                            "部分文件信息获取失败", "继续", "取消") = 2 Then Throw FailedExceptions.First
+                If MyMsgBox(Lang("Pages.PageInstance.PageInstanceExport_xaml.062") & vbCrLf & vbCrLf &
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.063") & vbCrLf &
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.064"),
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.065"), Lang("Modules.ModEvent.047"), Lang("FormMain_xaml.045")) = 2 Then Throw FailedExceptions.First
             ElseIf FailedExceptions.Count > 1 Then
-                If MyMsgBox("联网获取文件信息失败，是否继续导出？" & vbCrLf & vbCrLf &
-                            "若继续，所有文件都将被直接打包。" & vbCrLf &
-                            "由于二次分发可能违反使用协议，请尽量不要公开发布导出的整合包！",
-                            "文件信息获取失败", "继续", "取消") = 2 Then Throw FailedExceptions.First
+                If MyMsgBox(Lang("Pages.PageInstance.PageInstanceExport_xaml.066") & vbCrLf & vbCrLf &
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.067") & vbCrLf &
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.064"),
+                            Lang("Pages.PageInstance.PageInstanceExport_xaml.068"), Lang("Modules.ModEvent.047"), Lang("FormMain_xaml.045")) = 2 Then Throw FailedExceptions.First
             End If
         End Sub) With {.Show = CheckHostedAssets, .ProgressWeight = If(CheckHostedAssets, 2, 0.01)})
 
@@ -670,7 +670,7 @@ Public Class PageInstanceExport
 
 #Region "生成压缩包"
 
-        Loaders.Add(New LoaderTask(Of Dictionary(Of LocalResourceFile, List(Of String)), Integer)("生成压缩包",
+        Loaders.Add(New LoaderTask(Of Dictionary(Of LocalResourceFile, List(Of String)), Integer)(Lang("Pages.PageInstance.PageInstanceExport_xaml.069"),
         Sub(Loader As LoaderTask(Of Dictionary(Of LocalResourceFile, List(Of String)), Integer))
             '整理文件列表
             Dim Files As New JArray

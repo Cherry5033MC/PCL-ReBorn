@@ -1,4 +1,4 @@
-Public Class PageLoginMsSkin
+﻿Public Class PageLoginMsSkin
 
     Public Sub New()
         InitializeComponent()
@@ -68,16 +68,16 @@ Public Class PageLoginMsSkin
     Public Sub BtnSkinEdit_Click(sender As Object, e As RoutedEventArgs)
         '检查条件，获取新皮肤
         If IsChanging Then
-            Hint("正在更改皮肤中，请稍候！")
+            Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.003"))
             Return
         End If
         If McLoginLoader.State = LoadState.Failed Then
-            Hint("登录失败，无法更改皮肤！", HintType.Red)
+            Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.004"), HintType.Red)
             Return
         End If
         Dim SkinInfo As McSkinInfo = McSkinSelect()
         If Not SkinInfo.IsVaild Then Return
-        Hint("正在更改皮肤……")
+        Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.005"))
         IsChanging = True
         '开始实际获取
         RunInNewThread(Sub() EditSkin(SkinInfo), "Ms Skin Upload")
@@ -88,7 +88,7 @@ Retry:
             Do While McLoginMsLoader.State = LoadState.Loading '等待登录结束
                 Thread.Sleep(10)
             Loop
-            If McLoginMsLoader.State = LoadState.Failed Then Throw New Exception("登录失败", McLoginMsLoader.Error)
+            If McLoginMsLoader.State = LoadState.Failed Then Throw New Exception(Lang("Modules.Minecraft.ModLaunch.110"), McLoginMsLoader.Error)
             Dim AccessToken As String = Settings.Get(Of String)("CacheMsV2Access")
             Dim Uuid As String = Settings.Get(Of String)("CacheMsV2Uuid")
             Dim Result As String = NetRequestByClientRetry("https://api.minecraftservices.com/minecraft/profile/skins", HttpMethod.Post,
@@ -98,7 +98,7 @@ Retry:
                 },
                 Headers:={{"Authorization", "Bearer " & AccessToken}, {"Accept", "*/*"}, {"User-Agent", "MojangSharp/0.1"}})
             If Result.Contains("request requires user authentication") Then
-                Hint("正在重新登录，将在登录后自动更改皮肤……")
+                Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.006"))
                 McLoginMsLoader.Start(GetLoginData(), IsForceRestart:=True)
                 GoTo Retry
             End If
@@ -112,7 +112,7 @@ Retry:
                     Return
                 End If
             Next
-            Throw New Exception("未知错误（" & Result & "）")
+            Throw New Exception(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.008") & Result & "）")
         Catch ex As Exception
             If TypeOf ex Is HttpRequestCodeException Then
                 Dim requestException As HttpRequestCodeException = CType(ex, HttpRequestCodeException)
@@ -120,20 +120,20 @@ Retry:
                     Case HttpStatusCode.BadRequest
                         Logger.Warn(ex, "更改皮肤时遭遇 400 错误")
                         If requestException.Response?.Contains("""error""") Then
-                            Hint("更改皮肤失败：" & requestException.Response.DeserializeJson()("error").ToString, HintType.Red)
+                            Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.010") & requestException.Response.DeserializeJson()("error").ToString, HintType.Red)
                             Return
                         ElseIf requestException.Response?.Contains("""errorMessage""") Then
-                            Hint("更改皮肤失败：" & requestException.Response.DeserializeJson()("errorMessage").ToString, HintType.Red)
+                            Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.010") & requestException.Response.DeserializeJson()("errorMessage").ToString, HintType.Red)
                             Return
                         End If
                     Case HttpStatusCode.Unauthorized
                         Logger.Warn(ex, "更改皮肤时遭遇 401 错误")
-                        Hint("正在重新登录，将在登录后自动更改皮肤……")
+                        Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.006"))
                         McLoginMsLoader.Start(GetLoginData(), IsForceRestart:=True)
                         GoTo Retry
                 End Select
             ElseIf ex.IsBadNetwork Then
-                Hint("更改皮肤失败：连接 Mojang 服务器超时，请稍后再试，或使用 VPN 改善网络环境", HintType.Red)
+                Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.012"), HintType.Red)
             Else
                 Logger.Error(ex, "更改皮肤失败", LogBehavior.Toast)
             End If
@@ -162,13 +162,13 @@ Retry:
         RunInThread(
         Sub()
             Try
-                Hint("正在刷新披风列表……")
+                Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.014"))
                 If McLaunchLoader.State = LoadState.Loading Then
                     McLoginMsLoader.WaitForExit()
                 Else
                     McLoginMsLoader.WaitForExit(GetLoginData(), IsForceRestart:=True)
                 End If
-                Hint("已刷新披风列表！", HintType.Green)
+                Hint(Lang("Pages.PageLaunch.PageLoginMsSkin_xaml.015"), HintType.Green)
             Catch ex As Exception
                 Logger.Error(ex, "刷新披风列表失败", LogBehavior.Toast)
             End Try

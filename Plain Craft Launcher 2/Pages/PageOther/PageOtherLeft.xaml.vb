@@ -1,4 +1,4 @@
-Public Class PageOtherLeft
+﻿Public Class PageOtherLeft
 
     Private IsLoad As Boolean = False
     Private IsPageSwitched As Boolean = False '如果在 Loaded 前切换到其他页面，会导致触发 Loaded 时再次切换一次
@@ -68,7 +68,7 @@ Public Class PageOtherLeft
                 If FrmOtherTest Is Nothing Then FrmOtherTest = New PageOtherTest
                 Return FrmOtherTest
             Case Else
-                Throw New Exception("未知的更多子页面种类：" & ID)
+                Throw New Exception(Lang("Pages.PageOther.PageOtherLeft_xaml.001") & ID)
         End Select
     End Function
 
@@ -116,7 +116,7 @@ Public Class PageOtherLeft
                 RefreshHelp()
                 ItemHelp.Checked = True
         End Select
-        Hint("正在刷新……", Log:=False)
+        Hint(Lang("Pages.PageDownload.PageDownloadLeft_xaml.003"), Log:=False)
     End Sub
     Public Shared Sub RefreshHelp()
         Settings.Set("SystemHelpVersion", 0) '强制重新解压文件
@@ -131,9 +131,9 @@ Public Class PageOtherLeft
         e.Handled = True
     End Sub
     Public Shared Sub TryFeedback()
-        Dim Message As String = "在提交新反馈前，建议先搜索 Issue 列表，以避免重复提交。" & vbCrLf &
-                                "GitHub 与 Gitee 的 Issue 是分开的，请选择你方便访问的站点。"
-        Select Case MyMsgBox(Message, "反馈", "GitHub", "Gitee", "取消")
+        Dim Message As String = Lang("Pages.PageOther.PageOtherLeft_xaml.002") & vbCrLf &
+                                Lang("Pages.PageOther.PageOtherLeft_xaml.003")
+        Select Case MyMsgBox(Message, Lang("Modules.Base.PclLogger.004"), "GitHub", "Gitee", Lang("FormMain_xaml.045"))
             Case 1
                 OpenWebsite(RepoIssueNewGitHub)
             Case 2

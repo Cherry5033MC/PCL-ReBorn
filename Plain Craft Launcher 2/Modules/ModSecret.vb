@@ -1,4 +1,4 @@
-'由于包含加解密等安全信息，本文件中的部分代码已被删除
+﻿'由于包含加解密等安全信息，本文件中的部分代码已被删除
 
 Friend Module ModSecret
 
@@ -9,7 +9,7 @@ Friend Module ModSecret
     '用于微软登录的 ClientId（从源码构建时默认为空，不内置）
     Public OAuthClientId As String = If(Environment.GetEnvironmentVariable("PCL_MS_CLIENT_ID"), "")
     'CurseForge API Key
-    Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "")
+    Public CurseForgeAPIKey As String = If(Environment.GetEnvironmentVariable("PCL_CURSEFORGE_API_KEY"), "$2a$10$")
     '用于匿名数据收集的腾讯云日志服务上报 URL，形如 https://{region}.cls.tencentcs.com/track?topic_id={topic_id}
     Public Const ClsBaseUrl As String = ""
 
@@ -395,7 +395,7 @@ Friend Module ModSecret
         '版本号
         Dim TagToken As JToken = Json("tag_name")
         Dim Tag As String = If(TagToken Is Nothing, "", TagToken.ToString().Trim())
-        If Tag = "" Then Throw New Exception("返回内容中没有版本号")
+        If Tag = "" Then Throw New Exception(Lang("Modules.ModSecret.009"))
         '在附件中寻找 .exe
         Dim DownloadUrl As String = ""
         Dim Assets As JToken = Json("assets")
@@ -413,7 +413,7 @@ Friend Module ModSecret
                 End If
             Next
         End If
-        If DownloadUrl = "" Then Throw New Exception("最新版本中没有找到 .exe 附件")
+        If DownloadUrl = "" Then Throw New Exception(Lang("Modules.ModSecret.010"))
         Return New Tuple(Of String, String, Integer)(Tag, DownloadUrl, If(IsGitee, UpdateSourceGitee, UpdateSourceGitHub))
     End Function
 
@@ -430,7 +430,7 @@ Friend Module ModSecret
             Outcome.Result = UpdateQuerySource(IsGitee)
         Catch ex As Exception
             Outcome.ErrorMessage = ex.Message
-            Logger.Info(If(IsGitee, "Gitee", "GitHub") & " 更新源查询失败：" & ex.Message)
+            Logger.Info(If(IsGitee, "Gitee", "GitHub") & Lang("Modules.ModSecret.011") & ex.Message)
         End Try
         Return Outcome
     End Function
@@ -461,19 +461,19 @@ Friend Module ModSecret
         '取出结果与错误信息
         Dim GithubResult As Tuple(Of String, String, Integer) = Nothing
         Dim GiteeResult As Tuple(Of String, String, Integer) = Nothing
-        Dim GithubError As String = "未返回结果"
-        Dim GiteeError As String = "未返回结果"
+        Dim GithubError As String = Lang("Modules.ModSecret.014")
+        Dim GiteeError As String = Lang("Modules.ModSecret.014")
         If OutcomeGithub IsNot Nothing Then
             GithubResult = OutcomeGithub.Result
-            If GithubResult Is Nothing Then GithubError = If(OutcomeGithub.ErrorMessage = "", "未知错误", OutcomeGithub.ErrorMessage)
+            If GithubResult Is Nothing Then GithubError = If(OutcomeGithub.ErrorMessage = "", Lang("Controls.MyLoading_xaml.005"), OutcomeGithub.ErrorMessage)
         End If
         If OutcomeGitee IsNot Nothing Then
             GiteeResult = OutcomeGitee.Result
-            If GiteeResult Is Nothing Then GiteeError = If(OutcomeGitee.ErrorMessage = "", "未知错误", OutcomeGitee.ErrorMessage)
+            If GiteeResult Is Nothing Then GiteeError = If(OutcomeGitee.ErrorMessage = "", Lang("Controls.MyLoading_xaml.005"), OutcomeGitee.ErrorMessage)
         End If
         '两边都失败
         If GithubResult Is Nothing AndAlso GiteeResult Is Nothing Then
-            Throw New Exception("无法连接更新服务器。" & vbCrLf &
+            Throw New Exception(Lang("Modules.ModSecret.015") & vbCrLf &
                                 "GitHub：" & GithubError & vbCrLf &
                                 "Gitee：" & GiteeError)
         End If
@@ -519,9 +519,9 @@ Friend Module ModSecret
     Friend Sub UpdateCheckByButton()
         '非作者成品（如自行从源码构建）：不提供在线更新
         If Not IsAuthorBuild Then
-            Dim Message As String = "你正在使用 PCL ReBorn 开源版本，不包含在线更新功能。" & vbCrLf &
-                                    "请前往发布页面手动下载最新版本。"
-            Select Case MyMsgBox(Message, "检查更新", "GitHub", "Gitee", "取消")
+            Dim Message As String = Lang("Modules.ModSecret.017") & vbCrLf &
+                                    Lang("Modules.ModSecret.018")
+            Select Case MyMsgBox(Message, Lang("Modules.ModSecret.019"), "GitHub", "Gitee", Lang("FormMain_xaml.045"))
                 Case 1
                     OpenWebsite(RepoReleaseLatestGitHub)
                 Case 2
@@ -531,17 +531,17 @@ Friend Module ModSecret
         End If
         RunInThread(Sub()
                         Try
-                            Hint("正在检查更新……")
+                            Hint(Lang("Modules.ModSecret.020"))
                             Dim Latest = UpdateGetLatest()
                             If Not IsVersionTagNewer(Latest.Item1, CurrentVersionTag) Then
-                                MyMsgBox($"你的 PCL 已经是最新版本（{CurrentVersionTag}）！", "检查更新")
+                                MyMsgBox($"你的 PCL 已经是最新版本（{CurrentVersionTag}）！", Lang("Modules.ModSecret.019"))
                                 Return
                             End If
                             Dim LogText As String = GetUpdateLog(Latest.Item3)
                             If LogText.Length > 300 Then LogText = LogText.Substring(0, 300) & "……"
                             Dim SourceName As String = If(Latest.Item3 = UpdateSourceGitee, "Gitee", "GitHub")
                             If MyMsgBox($"发现新版本 {Latest.Item1}（当前版本 {CurrentVersionTag}，来自 {SourceName}）！{vbCrLf}{vbCrLf}{LogText}{vbCrLf}{vbCrLf}是否立即下载更新？",
-                                        "更新", "立即下载", "取消") = 2 Then Return
+                                        Lang("Modules.ModSecret.008"), Lang("Modules.ModSecret.023"), Lang("FormMain_xaml.045")) = 2 Then Return
                             UpdateDownload()
                         Catch ex As Exception
                             Logger.Error(ex, "检查更新失败", LogBehavior.Alert)
@@ -551,20 +551,23 @@ Friend Module ModSecret
 
     ''' <summary>
     ''' 启动时自动检查更新。发现新版本时按设置决定是否自动下载。
+    ''' 设置项 SystemSystemUpdate：0=有新版本时自动下载，1=有新版本时显示提示，2=仅重大漏洞时提示（本版无分级，等同 1），3=关闭更新提示。
     ''' 非作者成品（如自行从源码构建）仅提示一次开源信息，不进行更新。
     ''' </summary>
     Friend Sub UpdateCheckAuto()
         If Not IsAuthorBuild Then
-            Hint("你正在使用 PCL ReBorn 开源版本，更新与反馈请前往仓库页面", HintType.Blue)
+            Hint(Lang("Modules.ModSecret.025"), HintType.Blue)
             Return
         End If
+        Dim UpdateMode As Integer = Settings.Get(Of Integer)("SystemSystemUpdate")
+        If UpdateMode = 3 Then Return '用户关闭了更新提示
         Try
             Dim Latest = UpdateGetLatest()
             If Not IsVersionTagNewer(Latest.Item1, CurrentVersionTag) Then Return
             Dim SourceName As String = If(Latest.Item3 = UpdateSourceGitee, "Gitee", "GitHub")
-            Hint("发现新版本 " & Latest.Item1 & "（来自 " & SourceName & "），可在设置或关于页面中更新", HintType.Blue)
+            Hint(Lang("Modules.ModSecret.026") & Latest.Item1 & Lang("Modules.ModSecret.027") & SourceName & Lang("Modules.ModSecret.028"), HintType.Blue)
             '设置为“有新版本时自动下载”时自动开始下载
-            If Settings.Get(Of Integer)("SystemSystemUpdate") = 3 Then UpdateDownload()
+            If UpdateMode = 0 Then UpdateDownload()
         Catch ex As Exception
             Logger.Info("自动检查更新失败：" & ex.Message)
         End Try
@@ -582,20 +585,20 @@ Friend Module ModSecret
                             '记录待更新版本、来源与仓库更新日志，供替换成功后展示“更新完成”窗口
                             Dim PendingText As String = Latest.Item1 & vbCrLf & GetUpdateLog(Latest.Item3) & vbCrLf & "#source=" & Latest.Item3
                             File.WriteAllText(PathTemp & "Update\Pending.cfg", PendingText, Encoding.UTF8)
-                            Hint("已开始下载新版本……")
-                            Dim InnerLoader As New LoaderDownload("下载新版本", New List(Of NetFile) From {New NetFile({Latest.Item2}, LocalPath)})
-                            Dim Loader As New LoaderCombo(Of Integer)("ReBorn 更新", New List(Of LoaderBase) From {InnerLoader})
+                            Hint(Lang("Modules.ModSecret.030"))
+                            Dim InnerLoader As New LoaderDownload(Lang("Modules.ModSecret.031"), New List(Of NetFile) From {New NetFile({Latest.Item2}, LocalPath)})
+                            Dim Loader As New LoaderCombo(Of Integer)(Lang("Modules.ModSecret.032"), New List(Of LoaderBase) From {InnerLoader})
                             Loader.OnStateChanged =
                             Sub(l As LoaderBase)
                                 If l.State = LoadState.Finished Then
                                     IsUpdateWaitingRestart = True
                                     RunInUi(Sub()
-                                                If MyMsgBox("新版本已下载完成，需要重启启动器以完成更新。", "更新", "立即重启", "稍后") = 1 Then
+                                                If MyMsgBox(Lang("Modules.ModSecret.033"), Lang("Modules.ModSecret.008"), Lang("Modules.ModSecret.034"), Lang("Modules.ModSecret.035")) = 1 Then
                                                     FormMain.EndProgramForce()
                                                 End If
                                             End Sub)
                                 ElseIf l.State = LoadState.Failed OrElse l.State = LoadState.Canceled Then
-                                    Hint("更新下载失败，详情请查看日志", HintType.Red)
+                                    Hint(Lang("Modules.ModSecret.036"), HintType.Red)
                                 End If
                             End Sub
                             Loader.Start()
@@ -687,6 +690,7 @@ Friend Module ModSecret
 
     ''' <summary>
     ''' 启动时检查是否刚完成过一次更新，是则展示“更新完成”窗口。
+    ''' 样式与原版一致：主窗口加载完成后弹出，内容为更新日志条目列表。
     ''' </summary>
     Friend Sub UpdateDoneShow()
         Try
@@ -703,16 +707,23 @@ Friend Module ModSecret
                 Dim Line As String = Lines(i).Trim()
                 If Line.StartsWith("#source=") Then
                     Integer.TryParse(Line.Substring(8).Trim(), Source)
-                Else
-                    LogLines.Add(Lines(i))
+                ElseIf Line <> "" Then
+                    LogLines.Add(Line)
                 End If
             Next
-            Dim LogText As String = String.Join(vbCrLf, LogLines).Trim()
-            If LogText.Length > 600 Then LogText = LogText.Substring(0, 600) & "……"
-            Dim Message As String = "PCL ReBorn 已成功更新到 " & NewVersion & "！" & vbCrLf
-            If LogText <> "" Then Message &= vbCrLf & "本次更新内容（点击下方按钮可打开 Release 页面查看完整日志）：" & vbCrLf & LogText & vbCrLf
-            Message &= vbCrLf & "感谢你对 PCL ReBorn 的支持！"
-            Select Case MyMsgBox(Message, "更新完成", "太好了", "查看完整日志")
+            '整理为原版样式的条目列表
+            Dim DisplayLines As New List(Of String)
+            For Each Line As String In LogLines
+                If Not Line.StartsWith("·") Then Line = "· " & Line
+                DisplayLines.Add(Line)
+            Next
+            If DisplayLines.Count = 0 Then DisplayLines.Add(Lang("Modules.ModSecret.042"))
+            If DisplayLines.Count > 12 Then
+                DisplayLines.RemoveRange(12, DisplayLines.Count - 12)
+                DisplayLines.Add(Lang("Modules.ModSecret.043"))
+            End If
+            Dim Message As String = String.Join(vbCrLf, DisplayLines) & vbCrLf & vbCrLf & Lang("Modules.ModSecret.044")
+            Select Case MyMsgBox(Message, Lang("Modules.ModSecret.045") & NewVersion, Lang("FormMain_xaml.044"), Lang("Modules.ModSecret.046"))
                 Case 2
                     OpenWebsite(UpdateReleaseUrlBySource(Source))
             End Select

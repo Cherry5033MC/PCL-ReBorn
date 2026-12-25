@@ -1,4 +1,4 @@
-Imports System.Runtime.CompilerServices
+﻿Imports System.Runtime.CompilerServices
 Imports System.Xaml
 
 Public Module ModBase
@@ -7,8 +7,8 @@ Public Module ModBase
 
     '下列版本信息由更新器自动修改
     Public Const VersionBaseName As String = "2.99.0.0" '主版本号：基于的 PCL 原版版本
-    Public Const VersionReBorn As String = "reborn.1.1.1.0" 'ReBorn 修订版本号
-    Public Const VersionPatchTag As String = "(3.a)" '次版本号：数字越大 ReBorn 版本越高，字母为该发行版经过的补丁次数
+    Public Const VersionReBorn As String = "reborn.1.2.0.0" 'ReBorn 修订版本号
+    Public Const VersionPatchTag As String = "(4.a)" '次版本号：数字越大 ReBorn 版本越高，字母为该发行版经过的补丁次数
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
     Public Const VersionCode As Integer = 413 '正式版
@@ -35,7 +35,7 @@ Public Module ModBase
     End Enum
 
     '是否为作者发布的成品版本：作者发布成品前改为 True（启用自动更新）；从源码自行构建时保持 False（显示开源版本提示）
-    Public Const IsAuthorBuild As Boolean = False
+    Public Const IsAuthorBuild As Boolean = True
 
     ''' <summary>
     ''' 主窗口句柄。
@@ -56,7 +56,7 @@ Public Module ModBase
     ''' <summary>
     ''' 当前程序的语言。
     ''' </summary>
-    Public Lang As String = "zh_CN"
+    Public UiLangName As String = "zh_CN"
     ''' <summary>
     ''' 程序的打开计时。
     ''' </summary>
@@ -584,7 +584,7 @@ Public Module ModBase
             If Folder.EndsWithF(":\System Volume Information\", True) OrElse Folder.EndsWithF(":\$RECYCLE.BIN\", True) Then Return False
             If Not DirectoryUtils.Exists(Folder) Then Return False
             Dim TestFilePath As String = $"{Folder}CheckPermission{GetUuid()}.txt"
-            FileUtils.Write(TestFilePath, "临时文件，用于检测该文件夹的权限是否正常。")
+            FileUtils.Write(TestFilePath, Lang("Modules.Base.ModBase.009"))
             FileUtils.Delete(TestFilePath)
             Return True
         Catch ex As Exception
@@ -596,12 +596,12 @@ Public Module ModBase
     ''' 检查是否拥有某一文件夹的 I/O 权限。如果出错，则抛出异常。
     ''' </summary>
     Public Sub CheckPermissionWithException(Folder As String)
-        If String.IsNullOrWhiteSpace(Folder) Then Throw New ArgumentNullException("文件夹名不能为空！")
+        If String.IsNullOrWhiteSpace(Folder) Then Throw New ArgumentNullException(Lang("Modules.Base.ModBase.011"))
         Folder = PathUtils.AddSlashSuffix(Folder)
-        If Folder.EndsWithF(":\System Volume Information\", True) OrElse Folder.EndsWithF(":\$RECYCLE.BIN\", True) Then Throw New UnauthorizedAccessException("没有对系统文件夹的权限！")
-        If Not DirectoryUtils.Exists(Folder) Then Throw New DirectoryNotFoundException("文件夹不存在！")
+        If Folder.EndsWithF(":\System Volume Information\", True) OrElse Folder.EndsWithF(":\$RECYCLE.BIN\", True) Then Throw New UnauthorizedAccessException(Lang("Modules.Base.ModBase.012"))
+        If Not DirectoryUtils.Exists(Folder) Then Throw New DirectoryNotFoundException(Lang("Modules.Base.ModBase.013"))
         Dim TestFilePath As String = $"{Folder}CheckPermission{GetUuid()}.txt"
-        FileUtils.Write(TestFilePath, "临时文件，用于检测该文件夹的权限是否正常。")
+        FileUtils.Write(TestFilePath, Lang("Modules.Base.ModBase.009"))
         FileUtils.Delete(TestFilePath)
     End Sub
 
