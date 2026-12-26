@@ -62,6 +62,7 @@
                         <RowDefinition Height="45" />
                         <RowDefinition Height="45" />
                         <RowDefinition Height="45" />
+                        <RowDefinition Height="45" />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="40" />
@@ -83,6 +84,7 @@
                     <local:MyListItem Title="Hao_Tian" Margin="-5,0,0,0" IsHitTestVisible="False" Grid.ColumnSpan="2" Info="{l:Lang Pages.PageOther.PageOtherAbout.023}" Grid.Row="7" Grid.Column="1" />
                     <local:MyListItem Title="{l:Lang Pages.PageOther.PageOtherAbout.024}" Margin="-5,0,15,0" IsHitTestVisible="False" Info="{l:Lang Pages.PageOther.PageOtherAbout.025}" Grid.Row="8" Grid.Column="1" />
                     <local:MyListItem Title="{l:Lang Pages.PageOther.PageOtherAbout.026}" Margin="-5,0,0,0" IsHitTestVisible="False" Grid.ColumnSpan="2" Info="{l:Lang Pages.PageOther.PageOtherAbout.027}" Grid.Row="9" Grid.Column="1" />
+                    <local:MyListItem Title="{l:Lang Pages.PageOther.PageOtherAbout.301}" Margin="-5,0,0,0" IsHitTestVisible="False" Grid.ColumnSpan="2" Info="{l:Lang Pages.PageOther.PageOtherAbout.302}" Grid.Row="10" Grid.Column="1" />
                     <Image Source="/Plain Craft Launcher 2;component/Images/Heads/bangbang93.png" Grid.Row="0" Margin="3">
                         <Image.Clip>
                             <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
@@ -129,6 +131,11 @@
                         </Image.Clip>
                     </Image>
                     <Image Source="/Plain Craft Launcher 2;component/Images/Heads/PCL2.png" Grid.Row="9" Margin="3">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <Image Source="/Plain Craft Launcher 2;component/Images/Heads/yiQyi.jpg" Grid.Row="10" Margin="3">
                         <Image.Clip>
                             <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
                         </Image.Clip>

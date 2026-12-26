@@ -3949,5 +3949,7 @@
  "Resources.Custom.085": "如果你在尝试制作联网更新的主页，可以查看下方的 GitHub 讨论页。&#xa;你可以根据其中的介绍为主页添加版本号检查以节省流量，也可以通过检查 Referer 和 User Agent 来确定对方的 PCL 版本。",
  "Resources.Custom.086": "打开 GitHub 讨论页",
  "Pages.PageSetup.PageSetupLanguage_xaml.020": "界面语言已更改，重启 PCL 后生效。是否立即重启？",
- "Pages.PageSetup.PageSetupLanguage_xaml.021": "立即重启"
+ "Pages.PageSetup.PageSetupLanguage_xaml.021": "立即重启",
+ "Pages.PageOther.PageOtherAbout.301": "艺Q艺 (yiQyi)",
+ "Pages.PageOther.PageOtherAbout.302": "每一个版本发布前的 Windows 7 测试者！"
 }

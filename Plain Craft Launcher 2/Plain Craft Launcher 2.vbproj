@@ -959,6 +959,7 @@
     <Resource Include="Images\Heads\ChongQing.png" />
     <Resource Include="Images\Heads\Cherry5033MC.png" />
     <Resource Include="Images\Heads\HerobrineXia.png" />
+    <Resource Include="Images\Heads\yiQyi.jpg" />
 
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
