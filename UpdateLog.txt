@@ -14,12 +14,3 @@
 · 清理原版更新日志与无引用图片等死代码，减小程序体积
 · 跟随上游修复 Minecraft2Shell 漏洞（Mojang FreeType 修复文件）
 · 源码中所有硬编码 OAuth ClientId / CurseForge API Key 已移除，改为仅通过环境变量提供
-备注：Github账号被锁，Github渠道暂不更新
-
-2.99.0.0-reborn.1.1.0.0(2.a)
-新功能：
-· AI日志分析：在游戏崩溃时，可以通过崩溃分析窗口上的“分析日志”调用AI日志分析
-（注：开源版本需自行填写API Key等内容）
-· CurseForge 资源下载：CurseForge的API已经通过审核，现在你可以通过下载功能下载CurseForge资源了！
-优化：
-· 增加了Gitee仓库，优化了自动更新等功能在国内的速度
