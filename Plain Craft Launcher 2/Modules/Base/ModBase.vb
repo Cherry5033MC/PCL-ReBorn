@@ -7,8 +7,8 @@ Public Module ModBase
 
     '下列版本信息由更新器自动修改
     Public Const VersionBaseName As String = "2.99.0.0" '主版本号：基于的 PCL 原版版本
-    Public Const VersionReBorn As String = "reborn.1.2.0.0" 'ReBorn 修订版本号
-    Public Const VersionPatchTag As String = "(4.a)" '次版本号：数字越大 ReBorn 版本越高，字母为该发行版经过的补丁次数
+    Public Const VersionReBorn As String = "reborn.1.2.0.1" 'ReBorn 修订版本号
+    Public Const VersionPatchTag As String = "(5.a)" '次版本号：数字越大 ReBorn 版本越高，字母为该发行版经过的补丁次数
     Public Const CommitHash As String = "" 'Commit Hash，由 GitHub Workflow 自动替换
 #If RELEASE Then
     Public Const VersionCode As Integer = 413 '正式版
@@ -35,7 +35,7 @@ Public Module ModBase
     End Enum
 
     '是否为作者发布的成品版本：作者发布成品前改为 True（启用自动更新）；从源码自行构建时保持 False（显示开源版本提示）
-    Public Const IsAuthorBuild As Boolean = True
+    Public Const IsAuthorBuild As Boolean = False
 
     ''' <summary>
     ''' 主窗口句柄。
